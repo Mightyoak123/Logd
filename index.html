@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#11100F" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="logd." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7' fill='%231A1816'/%3E%3Cpath d='M9 8.5H19.8C22.4 8.5 24 11 24 14C24 17 22.4 19.5 19.8 19.5H9' fill='%23E07A3F'/%3E%3Cellipse cx='9' cy='14' rx='4.2' ry='5.5' fill='%23F2EFE9'/%3E%3Cellipse cx='9' cy='14' rx='2.6' ry='3.5' fill='none' stroke='%23E07A3F' stroke-width='1.15'/%3E%3Cellipse cx='9' cy='14' rx='1' ry='1.35' fill='%23E07A3F'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='7' fill='%231A1816'/%3E%3Cpath d='M9 8.5H19.8C22.4 8.5 24 11 24 14C24 17 22.4 19.5 19.8 19.5H9' fill='%23E07A3F'/%3E%3Cellipse cx='9' cy='14' rx='4.2' ry='5.5' fill='%23F2EFE9'/%3E%3Cellipse cx='9' cy='14' rx='2.6' ry='3.5' fill='none' stroke='%23E07A3F' stroke-width='1.15'/%3E%3Cellipse cx='9' cy='14' rx='1' ry='1.35' fill='%23E07A3F'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22logd.%20%E2%80%94%20The%20Porcelain%20Journal%22%2C%22short_name%22%3A%22logd.%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%2311100F%22%2C%22theme_color%22%3A%22%2311100F%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2028%2028'%253E%253Crect%20width%3D'28'%20height%3D'28'%20rx%3D'7'%20fill%3D'%25231A1816'%2F%253E%253Cpath%20d%3D'M9%208.5H19.8C22.4%208.5%2024%2011%2024%2014C24%2017%2022.4%2019.5%2019.8%2019.5H9'%20fill%3D'%2523E07A3F'%2F%253E%253Cellipse%20cx%3D'9'%20cy%3D'14'%20rx%3D'4.2'%20ry%3D'5.5'%20fill%3D'%2523F2EFE9'%2F%253E%253Cellipse%20cx%3D'9'%20cy%3D'14'%20rx%3D'2.6'%20ry%3D'3.5'%20fill%3D'none'%20stroke%3D'%2523E07A3F'%20stroke-width%3D'1.15'%2F%253E%253Cellipse%20cx%3D'9'%20cy%3D'14'%20rx%3D'1'%20ry%3D'1.35'%20fill%3D'%2523E07A3F'%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22any%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+  <title>logd. — The Porcelain Journal</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Leaflet.js CSS & JS for Interactive Dark Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <!-- Google Fonts: Playfair Display (Editorial Serif), Inter (UI Sans), JetBrains Mono (Metadata) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,400;1,500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#11100F',
+            surface: '#1A1816',
+            elevated: '#23201D',
+            borderWarm: '#262320',
+            cream: '#F2EFE9',
+            taupe: '#9A938A',
+            terracotta: '#E07A3F',
+            terracottaDark: '#B85D28',
+            sage: '#7A9E7E',
+            sageDark: '#232D24',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom warm dark scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #11100F;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2E2A26;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #423C36;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Subtle paper-grain texture for edition badges & header */
+    .grain-overlay {
+      background-image: radial-gradient(rgba(242, 239, 233, 0.04) 1px, transparent 0);
+      background-size: 7px 7px;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-slide {
+      animation: fadeSlide 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes modalUp {
+      from { opacity: 0.4; transform: translateY(100%); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-modal-up {
+      animation: modalUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Custom Dark Editorial Leaflet Popups */
+    .leaflet-container {
+      background: #141210 !important;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    .leaflet-popup-content-wrapper {
+      background: #1A1816 !important;
+      color: #F2EFE9 !important;
+      border: 1px solid #2E2A26;
+      border-radius: 0.5rem !important;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6) !important;
+    }
+    .leaflet-popup-tip {
+      background: #1A1816 !important;
+      border: 1px solid #2E2A26;
+    }
+    .leaflet-popup-close-button {
+      color: #9A938A !important;
+    }
+    .leaflet-popup-close-button:hover {
+      color: #E07A3F !important;
+    }
+    .leaflet-control-zoom a {
+      background-color: #1A1816 !important;
+      color: #F2EFE9 !important;
+      border-color: #262320 !important;
+    }
+    .leaflet-control-zoom a:hover {
+      background-color: #23201D !important;
+      color: #E07A3F !important;
+    }
+    .leaflet-control-attribution {
+      background: rgba(17, 16, 15, 0.78) !important;
+      color: #9A938A !important;
+      font-size: 9px !important;
+    }
+    .leaflet-control-attribution a {
+      color: #E07A3F !important;
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-cream font-sans antialiased min-h-screen selection:bg-terracotta/30 selection:text-cream">
+
+  <!-- Mobile-First Centered Editorial Container -->
+  <div class="max-w-xl mx-auto min-h-screen flex flex-col relative pb-24">
+
+    <!-- STICKY TOP HEADER -->
+    <header class="sticky top-0 z-30 bg-obsidian/92 backdrop-blur-md border-b border-borderWarm px-4 sm:px-5 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('journal')">
+        <!-- Minimalist Timber Log Monogram Icon -->
+        <div class="w-9 h-9 rounded-lg border border-terracotta/50 bg-surface flex items-center justify-center shadow-inner shrink-0" aria-hidden="true">
+          <svg class="w-6 h-6" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Outer refined emblem frame -->
+            <rect x="2.5" y="2.5" width="23" height="23" rx="6" stroke="#E07A3F" stroke-opacity="0.28" stroke-width="1" />
+            <!-- Smooth horizontal log body -->
+            <path d="M9 8.5H19.8C22.4 8.5 24 11 24 14C24 17 22.4 19.5 19.8 19.5H9" fill="#E07A3F" />
+            <!-- Subtle bark grain lines along the cylinder -->
+            <path d="M13.5 11.8H20.8M14.2 16.2H19.2" stroke="#1A1816" stroke-opacity="0.45" stroke-width="1.2" stroke-linecap="round" />
+            <!-- Angled cut-end log face -->
+            <ellipse cx="9" cy="14" rx="4.2" ry="5.5" fill="#F2EFE9" />
+            <!-- Concentric wood-grain rings -->
+            <ellipse cx="9" cy="14" rx="2.6" ry="3.5" stroke="#E07A3F" stroke-width="1.15" />
+            <ellipse cx="9" cy="14" rx="1" ry="1.35" fill="#E07A3F" />
+          </svg>
+        </div>
+        <div class="leading-none">
+          <div class="font-serif font-extrabold text-[22px] tracking-tight text-cream">
+            logd<span class="text-terracotta">.</span>
+          </div>
+          <div class="font-mono text-[9.5px] uppercase tracking-[0.18em] text-taupe mt-0.5">
+            The Porcelain Journal
+          </div>
+        </div>
+      </div>
+
+      <!-- Header CTA -->
+      <button onclick="openLogModal()" class="inline-flex items-center gap-1.5 bg-terracotta hover:bg-[#ea854a] active:scale-95 transition text-[#11100F] font-semibold text-xs uppercase tracking-wider px-3.5 py-2 rounded shadow-lg shadow-terracotta/15">
+        <svg class="w-3.5 h-3.5 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+        </svg>
+        Log Entry
+      </button>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 px-4 sm:px-5 pt-5">
+
+      <!-- =====================================
+           VIEW 1: JOURNAL (FEED)
+           ===================================== -->
+      <section id="view-journal" class="animate-fade-slide space-y-5">
+        <!-- View Header + Filter Controls -->
+        <div class="space-y-3">
+          <div class="flex items-baseline justify-between border-b border-borderWarm pb-2.5">
+            <h1 class="font-serif text-lg font-semibold text-cream">Field Entries</h1>
+            <span id="journal-count" class="font-mono text-[11px] text-taupe">0 logs</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <!-- Filter Pills -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1">
+              <button onclick="setFilter('all')" data-filter="all" class="filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-elevated text-cream border border-terracotta/70">
+                All
+              </button>
+              <button onclick="setFilter('liked')" data-filter="liked" class="filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-surface text-taupe border border-borderWarm hover:text-cream">
+                Liked ♥
+              </button>
+              <button onclick="setFilter('ideal')" data-filter="ideal" class="filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-surface text-taupe border border-borderWarm hover:text-cream">
+                Type 3–4
+              </button>
+              <button onclick="setFilter('top')" data-filter="top" class="filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-surface text-taupe border border-borderWarm hover:text-cream">
+                4.0+ ★
+              </button>
+            </div>
+
+            <!-- Sort Select -->
+            <select id="sort-select" onchange="setSort(this.value)" class="bg-surface border border-borderWarm text-taupe hover:text-cream font-mono text-[11px] uppercase tracking-wider rounded px-2 py-1 focus:outline-none focus:border-terracotta transition shrink-0">
+              <option value="newest">Newest</option>
+              <option value="highest">Highest ★</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Entries List -->
+        <div id="journal-feed" class="space-y-4 pb-4">
+          <!-- Dynamically populated -->
+        </div>
+      </section>
+
+      <!-- =====================================
+           VIEW 2: PLACES (VENUE CRITIC)
+           ===================================== -->
+      <section id="view-places" class="hidden animate-fade-slide space-y-5 pb-4">
+        <div class="flex items-baseline justify-between border-b border-borderWarm pb-2.5">
+          <div>
+            <h1 class="font-serif text-lg font-semibold text-cream">Venue Critic</h1>
+            <p class="font-mono text-[11px] text-taupe mt-0.5">Aggregated scores by logged postcode &amp; facility</p>
+          </div>
+          <span id="places-count" class="font-mono text-[11px] text-taupe">0 venues</span>
+        </div>
+
+        <!-- Interactive Dark Minimalist Map -->
+        <div class="bg-surface border border-borderWarm rounded-lg overflow-hidden shadow-lg">
+          <div id="places-map" class="w-full h-64 sm:h-72 z-10 relative"></div>
+        </div>
+
+        <div id="places-grid" class="grid grid-cols-1 gap-3">
+          <!-- Dynamically populated -->
+        </div>
+      </section>
+
+      <!-- =====================================
+           VIEW 3: STATS (EDITORIAL ANALYTICS)
+           ===================================== -->
+      <section id="view-stats" class="hidden animate-fade-slide space-y-5 pb-4">
+        <!-- Profile / Editorial Banner -->
+        <div class="bg-surface border border-borderWarm rounded-lg p-5 grain-overlay">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-full bg-elevated border border-terracotta/50 flex items-center justify-center font-serif font-bold text-2xl text-terracotta shrink-0">
+              L
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <h2 class="font-serif text-xl font-bold text-cream truncate">Anonymous Critic</h2>
+                <span class="font-mono text-[9px] uppercase tracking-widest px-1.5 py-0.5 rounded bg-terracotta/15 text-terracotta border border-terracotta/30">Vol. IV</span>
+              </div>
+              <p class="font-serif italic text-xs text-taupe mt-0.5">"Chronicling architectural acoustics and third-act pacing."</p>
+            </div>
+          </div>
+
+          <!-- KPI Row -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-4 border-t border-borderWarm">
+            <div>
+              <div id="stat-total" class="font-serif text-2xl font-bold text-cream leading-none">0</div>
+              <div class="font-mono text-[10px] uppercase tracking-wider text-taupe mt-1.5">Total Logs</div>
+            </div>
+            <div>
+              <div id="stat-year" class="font-serif text-2xl font-bold text-cream leading-none">0</div>
+              <div class="font-mono text-[10px] uppercase tracking-wider text-taupe mt-1.5">2026 Count</div>
+            </div>
+            <div>
+              <div id="stat-avg" class="font-serif text-2xl font-bold text-terracotta leading-none">0.0</div>
+              <div class="font-mono text-[10px] uppercase tracking-wider text-taupe mt-1.5">Avg Rating</div>
+            </div>
+            <div>
+              <div id="stat-vibe" class="font-serif text-lg font-bold text-sage leading-none pt-1 truncate">—</div>
+              <div class="font-mono text-[10px] uppercase tracking-wider text-taupe mt-1.5">Clean Wipe %</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Terracotta Star Rating Histogram -->
+        <div class="bg-surface border border-borderWarm rounded-lg p-5">
+          <div class="flex items-center justify-between border-b border-borderWarm pb-2.5 mb-4">
+            <h3 class="font-serif text-base font-semibold text-cream">Rating Distribution</h3>
+            <span id="stat-liked" class="font-mono text-[11px] text-sage">0 liked ♥</span>
+          </div>
+          <div id="rating-histogram" class="h-32 flex items-end justify-between gap-1.5 px-1">
+            <!-- Dynamically populated -->
+          </div>
+          <div class="flex items-center justify-between font-mono text-[10px] text-taupe mt-2.5 px-1">
+            <span>½ ★</span>
+            <span>2.5 ★</span>
+            <span>5.0 ★</span>
+          </div>
+        </div>
+
+        <!-- Bristol Type 1-7 Distribution -->
+        <div class="bg-surface border border-borderWarm rounded-lg p-5">
+          <div class="flex items-center justify-between border-b border-borderWarm pb-2.5 mb-4">
+            <h3 class="font-serif text-base font-semibold text-cream">Bristol Scale Breakdown</h3>
+            <span id="stat-common-bristol" class="font-mono text-[11px] text-terracotta">Modal: —</span>
+          </div>
+          <div id="bristol-distribution" class="space-y-2.5">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Top Tags -->
+        <div class="bg-surface border border-borderWarm rounded-lg p-5">
+          <div class="flex items-center justify-between border-b border-borderWarm pb-2.5 mb-3.5">
+            <h3 class="font-serif text-base font-semibold text-cream">Frequent Context Tags</h3>
+            <span class="font-mono text-[10px] uppercase tracking-wider text-taupe">Top Used</span>
+          </div>
+          <div id="top-tags-list" class="flex flex-wrap gap-2">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Utility: Restore Demo Data -->
+        <div class="text-center pt-1">
+          <button onclick="restoreSampleData()" class="font-mono text-[10.5px] uppercase tracking-widest text-taupe hover:text-terracotta transition underline underline-offset-4">
+            Restore Sample Entries
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FLOATING '+' QUICK LOG BUTTON -->
+    <button onclick="openLogModal()" aria-label="Log new entry" class="fixed bottom-20 right-5 sm:right-[calc(50%-16.5rem)] z-30 w-13 h-13 p-3.5 rounded-full bg-terracotta hover:bg-[#ea854a] active:scale-95 transition text-[#11100F] shadow-xl shadow-black/60 ring-2 ring-obsidian flex items-center justify-center">
+      <svg class="w-6 h-6 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+      </svg>
+    </button>
+
+    <!-- BOTTOM NAVIGATION (3 Views) -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-surface/95 backdrop-blur-md border-t border-borderWarm">
+      <div class="max-w-xl mx-auto grid grid-cols-3 h-16">
+        <button id="nav-journal" onclick="switchTab('journal')" class="flex flex-col items-center justify-center gap-1 transition text-terracotta">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+          <span class="font-mono text-[10px] uppercase tracking-wider font-medium">Journal</span>
+        </button>
+
+        <button id="nav-places" onclick="switchTab('places')" class="flex flex-col items-center justify-center gap-1 transition text-taupe hover:text-cream">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+          </svg>
+          <span class="font-mono text-[10px] uppercase tracking-wider font-medium">Places</span>
+        </button>
+
+        <button id="nav-stats" onclick="switchTab('stats')" class="flex flex-col items-center justify-center gap-1 transition text-taupe hover:text-cream">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+          </svg>
+          <span class="font-mono text-[10px] uppercase tracking-wider font-medium">Stats</span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+
+  <!-- =====================================
+       LOG ENTRY MODAL
+       ===================================== -->
+  <div id="log-modal" class="fixed inset-0 z-50 hidden">
+    <div onclick="closeLogModal()" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+
+    <div class="absolute bottom-0 left-0 right-0 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-md max-h-[92vh] overflow-y-auto bg-surface border-t sm:border border-borderWarm sm:rounded-xl rounded-t-2xl shadow-2xl animate-modal-up">
+      <!-- Modal Top Bar -->
+      <div class="sticky top-0 z-10 bg-surface/95 backdrop-blur border-b border-borderWarm px-4 py-3.5 flex items-center justify-between">
+        <button onclick="closeLogModal()" class="font-mono text-xs uppercase tracking-wider text-taupe hover:text-cream transition">Cancel</button>
+        <div class="flex items-center gap-2">
+          <!-- Compact Timber Log Monogram Seal -->
+          <svg class="w-4.5 h-4.5" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M9 8.5H19.8C22.4 8.5 24 11 24 14C24 17 22.4 19.5 19.8 19.5H9" fill="#E07A3F" />
+            <path d="M13.5 11.8H20.8M14.2 16.2H19.2" stroke="#1A1816" stroke-opacity="0.45" stroke-width="1.2" stroke-linecap="round" />
+            <ellipse cx="9" cy="14" rx="4.2" ry="5.5" fill="#F2EFE9" />
+            <ellipse cx="9" cy="14" rx="2.6" ry="3.5" stroke="#E07A3F" stroke-width="1.15" />
+            <ellipse cx="9" cy="14" rx="1" ry="1.35" fill="#E07A3F" />
+          </svg>
+          <h2 class="font-serif text-base font-bold text-cream">New Field Entry</h2>
+        </div>
+        <button onclick="saveEntry()" class="font-mono text-xs uppercase tracking-wider font-semibold text-terracotta hover:text-[#f2955d] transition">Save</button>
+      </div>
+
+      <form onsubmit="event.preventDefault(); saveEntry();" class="p-4 sm:p-5 space-y-5">
+
+        <!-- 1. Bristol Stool Scale 1–7 Selector -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="font-mono text-[10.5px] uppercase tracking-widest text-taupe">Bristol Stool Scale</label>
+            <span id="form-bristol-title" class="font-mono text-[10.5px] font-semibold text-terracotta">Type 4 — The Gold Standard</span>
+          </div>
+          <div id="bristol-picker" class="grid grid-cols-7 gap-1.5">
+            <!-- Dynamically populated -->
+          </div>
+          <p id="form-bristol-desc" class="font-serif italic text-xs text-cream/80 mt-2 bg-obsidian/70 border border-borderWarm rounded px-3 py-2">
+            Smooth and soft, effortlessly executed.
+          </p>
+        </div>
+
+        <!-- 2. Half-Star Rating + Favorite + Clean Wipe -->
+        <div class="bg-obsidian/60 border border-borderWarm rounded-lg p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="font-mono text-[10px] uppercase tracking-widest text-taupe mb-1.5">
+                Critique Score <span id="form-rating-label" class="text-terracotta ml-1 font-semibold">4.0 / 5.0</span>
+              </div>
+              <div id="form-star-picker" class="flex items-center gap-1 select-none">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+
+            <button type="button" id="form-like-btn" onclick="toggleFormLike()" class="flex flex-col items-center justify-center w-14 h-14 rounded-lg border border-borderWarm bg-surface transition active:scale-95 text-taupe hover:text-cream" aria-label="Favorite">
+              <svg id="form-like-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+              </svg>
+              <span class="font-mono text-[9px] uppercase tracking-wider mt-1">Like</span>
+            </button>
+          </div>
+
+          <!-- Clean Wipe Toggle -->
+          <div class="pt-2.5 border-t border-borderWarm flex items-center justify-between">
+            <div>
+              <span class="font-mono text-[10.5px] uppercase tracking-wider text-cream font-medium">Clean Wipe</span>
+              <span class="block font-serif italic text-[11px] text-taupe">Zero-residue finale achievement</span>
+            </div>
+            <button type="button" id="form-clean-btn" onclick="toggleFormClean()" class="px-3 py-1.5 rounded border font-mono text-[10.5px] uppercase tracking-wider transition active:scale-95 bg-surface border-borderWarm text-taupe">
+              Off
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Quick-Select Context Tags -->
+        <div>
+          <label class="block font-mono text-[10.5px] uppercase tracking-widest text-taupe mb-2">Context Tags</label>
+          <div id="form-tags-picker" class="flex flex-wrap gap-1.5">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- 4. Location + GPS -->
+        <div>
+          <label for="form-location" class="block font-mono text-[10.5px] uppercase tracking-widest text-taupe mb-1.5">Venue / Location</label>
+          <div class="flex gap-2">
+            <input id="form-location" type="text" placeholder="e.g. Home, Bendigo CBD..." class="flex-1 bg-obsidian border border-borderWarm focus:border-terracotta rounded px-3 py-2 text-sm text-cream placeholder:text-taupe/50 focus:outline-none transition" required />
+            <button type="button" onclick="useGPS()" class="shrink-0 inline-flex items-center gap-1.5 bg-elevated hover:bg-[#2f2b27] border border-borderWarm text-cream font-mono text-[11px] uppercase tracking-wider px-3 py-2 rounded transition active:scale-95">
+              <svg class="w-3.5 h-3.5 text-terracotta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v3m0 14v3m10-10h-3M5 12H2m14 0a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
+              Use GPS
+            </button>
+          </div>
+          <p id="form-gps-status" class="font-mono text-[10.5px] text-taupe mt-1 hidden"></p>
+        </div>
+
+        <!-- 5. Deadpan Review Textarea -->
+        <div>
+          <label for="form-review" class="block font-mono text-[10.5px] uppercase tracking-widest text-taupe mb-1.5">Critic's Notes</label>
+          <textarea id="form-review" rows="3" placeholder="Critique the pacing, atmosphere, and finale..." class="w-full bg-obsidian border border-borderWarm focus:border-terracotta rounded p-3 font-serif text-sm text-cream placeholder:text-taupe/50 focus:outline-none transition resize-none"></textarea>
+        </div>
+
+        <button type="submit" class="w-full bg-terracotta hover:bg-[#ea854a] active:scale-[0.99] transition text-[#11100F] font-semibold text-xs uppercase tracking-[0.16em] py-3.5 rounded shadow-lg shadow-terracotta/15">
+          Publish to Journal
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================
+       SHARE REVIEW CARD MODAL
+       ===================================== -->
+  <div id="share-modal" class="fixed inset-0 z-50 hidden">
+    <div onclick="closeShareModal()" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+
+    <div class="absolute bottom-0 left-0 right-0 sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 w-full sm:max-w-md max-h-[92vh] overflow-y-auto bg-surface border-t sm:border border-borderWarm sm:rounded-xl rounded-t-2xl shadow-2xl animate-modal-up">
+      <div class="sticky top-0 z-10 bg-surface/95 backdrop-blur border-b border-borderWarm px-4 py-3.5 flex items-center justify-between">
+        <button onclick="closeShareModal()" class="font-mono text-xs uppercase tracking-wider text-taupe hover:text-cream transition">Close</button>
+        <h2 class="font-serif text-base font-bold text-cream">Share Review Card</h2>
+        <span class="w-10"></span>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4">
+        <!-- Live Editorial Preview Card -->
+        <div id="share-card-preview" class="bg-obsidian border border-borderWarm rounded-xl p-5 grain-overlay shadow-xl">
+          <!-- Dynamically populated -->
+        </div>
+
+        <!-- Export Actions -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="downloadSharePNG()" class="inline-flex items-center justify-center gap-2 bg-terracotta hover:bg-[#ea854a] active:scale-[0.98] transition text-[#11100F] font-mono text-[11px] uppercase tracking-wider font-semibold py-3 rounded shadow-lg shadow-terracotta/15">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            Download PNG
+          </button>
+          <button type="button" onclick="copyShareText()" class="inline-flex items-center justify-center gap-2 bg-elevated hover:bg-[#2f2b27] border border-borderWarm active:scale-[0.98] transition text-cream font-mono text-[11px] uppercase tracking-wider font-semibold py-3 rounded">
+            <svg class="w-4 h-4 text-terracotta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+            </svg>
+            Copy Text
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-300 bg-elevated border border-terracotta/60 text-cream font-mono text-[11px] uppercase tracking-wider px-4 py-2 rounded-full shadow-2xl">
+    Logged
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. CONSTANTS, BRISTOL METADATA & GEOMETRIC SVG ICONS
+    // =========================================================
+    const STORAGE_KEY = 'logd_journal_v2';
+
+    const AVAILABLE_TAGS = [
+      '#morning',
+      '#post-coffee',
+      '#spicy',
+      '#public-throne',
+      '#work-hours',
+      '#no-phone',
+    ];
+
+    const REVIEW_PLACEHOLDERS = [
+      'Critique the pacing, atmosphere, and finale...',
+      'Note acoustics, lighting, and structural integrity...',
+      'How did the third act hold up under pressure?',
+      'Any regrets from last night’s dinner?',
+    ];
+
+    const BRISTOL_META = {
+      1: {
+        shortLabel: 'PEBBLE',
+        name: 'Separate Hard Lumps',
+        subtitle: 'Stubborn & slow-paced',
+        tint: '#29221E',
+        accent: '#C98A5B',
+        svg: `<svg viewBox="0 0 24 24" class="w-6 h-6" fill="currentColor"><circle cx="8" cy="8" r="2.2"/><circle cx="16" cy="9" r="1.9"/><circle cx="11" cy="15" r="2.4"/><circle cx="16.5" cy="16.5" r="1.5"/></svg>`,
+      },
+      2: {
+        shortLabel: 'DENSE',
+        name: 'Lumpy Sausage',
+        subtitle: 'Tense opening act',
+        tint: '#2A231C',
+        accent: '#D68A47',
+        svg: `<svg viewBox="0 0 24 24" class="w-6 h-6" fill="currentColor"><circle cx="7" cy="12" r="2.6"/><circle cx="12" cy="11.5" r="3"/><circle cx="17" cy="12.2" r="2.5"/></svg>`,
+      },
+      3: {
+        shortLabel: 'CRACKED',
+        name: 'Classic Cracked',
+        subtitle: 'Gritty, dependable',
+        tint: '#25261E',
+        accent: '#B4A96A',
+        svg: `<svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="9" width="16" height="6" rx="3" fill="currentColor" fill-opacity="0.25"/><path d="M9 9l1.5 3L9.5 15M15 9l-1 3 1.2 3"/></svg>`,
+      },
+      4: {
+        shortLabel: 'IDEAL',
+        name: 'The Gold Standard',
+        subtitle: 'Smooth, effortless cinema',
+        tint: '#1D261F',
+        accent: '#7A9E7E',
+        svg: `<svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12c0-2.2 1.8-4 4-4h8c2.2 0 4 1.8 4 4s-1.8 4-4 4H8c-2.2 0-4-1.8-4-4z" fill="currentColor" fill-opacity="0.3"/><path d="M8 12h8" stroke-linecap="round"/></svg>`,
+      },
+      5: {
+        shortLabel: 'SOFT',
+        name: 'Soft Blobs',
+        subtitle: 'Breezy runtime',
+        tint: '#262421',
+        accent: '#C49A6C',
+        svg: `<svg viewBox="0 0 24 24" class="w-6 h-6" fill="currentColor" fill-opacity="0.85"><rect x="4.5" y="9" width="6" height="6" rx="2.5"/><rect x="13" y="8.5" width="6.5" height="7" rx="3"/></svg>`,
+      },
+      6: {
+        shortLabel: 'FLUFFY',
+        name: 'Mushy Pieces',
+        subtitle: 'Avant-garde chaos',
+        tint: '#2C211D',
+        accent: '#E07A3F',
+        svg: `<svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10c2-2 4 2 6 0s4 2 6 0 3 2 4 0"/><path d="M5 14c2-2 4 2 6 0s4 2 6 0 2 1.5 2 0"/></svg>`,
+      },
+      7: {
+        shortLabel: 'LIQUID',
+        name: 'Entirely Liquid',
+        subtitle: 'Unedited found footage',
+        tint: '#2D1D1C',
+        accent: '#CF5C4A',
+        svg: `<svg viewBox="0 0 24 24" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 10h18M4 14h16M7 18h10"/><circle cx="18" cy="6" r="1.2" fill="currentColor"/></svg>`,
+      },
+    };
+
+    const SEED_ENTRIES = [
+      {
+        id: 'seed_1',
+        createdAt: new Date(Date.now() - 1000 * 60 * 60 * 4).toISOString(),
+        bristolType: 4,
+        rating: 4.5,
+        isLiked: true,
+        cleanWipe: true,
+        tags: ['#morning', '#post-coffee', '#no-phone'],
+        locationName: 'Home',
+        coords: '-36.7167, 144.2500',
+        review: 'Remarkably assured opening act following a single espresso. Pacing was brisk, acoustics forgiving, and the clean-wipe finale felt genuinely earned.',
+      },
+      {
+        id: 'seed_2',
+        createdAt: new Date(Date.now() - 1000 * 60 * 60 * 26).toISOString(),
+        bristolType: 3,
+        rating: 3.5,
+        isLiked: false,
+        cleanWipe: false,
+        tags: ['#work-hours'],
+        locationName: 'Bendigo CBD',
+        coords: '-36.7570, 144.2794',
+        review: 'Solid mid-week drama. Docked half a star for overly bright overhead fluorescents and a suspiciously loud hand dryer next door.',
+      },
+      {
+        id: 'seed_3',
+        createdAt: new Date(Date.now() - 1000 * 60 * 60 * 52).toISOString(),
+        bristolType: 4,
+        rating: 4.0,
+        isLiked: true,
+        cleanWipe: true,
+        tags: ['#morning'],
+        locationName: 'Eaglehawk, VIC',
+        coords: '-36.7172, 144.2512',
+        review: 'An unpretentious local classic. Quiet ambience, dignified exit. Would happily return for a matinée.',
+      },
+      {
+        id: 'seed_4',
+        createdAt: new Date(Date.now() - 1000 * 60 * 60 * 88).toISOString(),
+        bristolType: 6,
+        rating: 1.5,
+        isLiked: false,
+        cleanWipe: false,
+        tags: ['#spicy', '#public-throne'],
+        locationName: 'Melbourne CBD',
+        coords: '-37.8136, 144.9631',
+        review: 'Chaotic, humid, and deeply compromised by a late-night chilli oil decision. Zero rewatch value.',
+      },
+      {
+        id: 'seed_5',
+        createdAt: new Date(Date.now() - 1000 * 60 * 60 * 140).toISOString(),
+        bristolType: 4,
+        rating: 5.0,
+        isLiked: true,
+        cleanWipe: true,
+        tags: ['#morning', '#no-phone'],
+        locationName: 'Home',
+        coords: '-36.7167, 144.2500',
+        review: 'A triumph of modern minimalism. Completed before the podcast intro finished.',
+      },
+    ];
+
+    // =========================================================
+    // 2. STATE
+    // =========================================================
+    let entries = [];
+    let activeTab = 'journal';
+    let currentFilter = 'all';
+    let currentSort = 'newest';
+
+    // Form state
+    let formBristol = 4;
+    let formRating = 4.0;
+    let formLiked = false;
+    let formClean = false;
+    let formTags = [];
+    let formCoords = null;
+
+    // Share & Map state
+    let currentShareEntry = null;
+    let placesMap = null;
+    let placesMarkersLayer = null;
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          entries = JSON.parse(raw);
+        } else {
+          entries = [...SEED_ENTRIES];
+          persistData();
+        }
+      } catch (e) {
+        entries = [...SEED_ENTRIES];
+      }
+    }
+
+    function persistData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      } catch (e) {
+        console.error('localStorage save error:', e);
+      }
+    }
+
+    function restoreSampleData() {
+      entries = [...SEED_ENTRIES];
+      persistData();
+      renderAll();
+      showToast('Sample entries restored');
+    }
+
+    // =========================================================
+    // 3. UTILITIES
+    // =========================================================
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatRelativeDate(iso) {
+      const d = new Date(iso);
+      const now = new Date();
+      const diffMins = Math.floor((now - d) / 60000);
+      if (diffMins < 1) return 'Just now';
+      if (diffMins < 60) return `${diffMins}m ago`;
+      const diffHours = Math.floor(diffMins / 60);
+      if (diffHours < 24 && d.getDate() === now.getDate()) {
+        return `Today • ${d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+      }
+      return d.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function renderStarsSVG(rating, size = 'w-3.5 h-3.5', uid = 's') {
+      let out = '';
+      for (let i = 1; i <= 5; i++) {
+        if (rating >= i) {
+          out += `<svg class="${size} text-terracotta" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+        } else if (rating >= i - 0.5) {
+          out += `<svg class="${size}" viewBox="0 0 24 24">
+            <defs><linearGradient id="half-${uid}-${i}"><stop offset="50%" stop-color="#E07A3F"/><stop offset="50%" stop-color="#2E2A26"/></linearGradient></defs>
+            <path fill="url(#half-${uid}-${i})" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>`;
+        } else {
+          out += `<svg class="${size} text-[#2E2A26]" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+        }
+      }
+      return out;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0', '-translate-y-2');
+      t.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window.__logdToast);
+      window.__logdToast = setTimeout(() => {
+        t.classList.remove('opacity-100', 'translate-y-0');
+        t.classList.add('opacity-0', '-translate-y-2');
+      }, 2200);
+    }
+
+    // =========================================================
+    // 4. NAVIGATION, FILTER & SORT
+    // =========================================================
+    function switchTab(tab) {
+      activeTab = tab;
+      ['journal', 'places', 'stats'].forEach((name) => {
+        const view = document.getElementById(`view-${name}`);
+        const nav = document.getElementById(`nav-${name}`);
+        if (name === tab) {
+          view.classList.remove('hidden');
+          nav.classList.add('text-terracotta');
+          nav.classList.remove('text-taupe');
+        } else {
+          view.classList.add('hidden');
+          nav.classList.remove('text-terracotta');
+          nav.classList.add('text-taupe');
+        }
+      });
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll('.filter-pill').forEach((btn) => {
+        if (btn.dataset.filter === f) {
+          btn.className = 'filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-elevated text-cream border border-terracotta/70';
+        } else {
+          btn.className = 'filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-surface text-taupe border border-borderWarm hover:text-cream';
+        }
+      });
+      renderJournal();
+    }
+
+    function setSort(s) {
+      currentSort = s;
+      renderJournal();
+    }
+
+    // =========================================================
+    // 5. RENDER: JOURNAL FEED
+    // =========================================================
+    function toggleLike(id) {
+      const target = entries.find((e) => e.id === id);
+      if (!target) return;
+      target.isLiked = !target.isLiked;
+      persistData();
+      renderAll();
+    }
+
+    function deleteEntry(id) {
+      entries = entries.filter((e) => e.id !== id);
+      persistData();
+      renderAll();
+      showToast('Entry removed');
+    }
+
+    function renderJournal() {
+      const container = document.getElementById('journal-feed');
+      const countEl = document.getElementById('journal-count');
+
+      let list = [...entries];
+      if (currentFilter === 'liked') list = list.filter((e) => e.isLiked);
+      if (currentFilter === 'ideal') list = list.filter((e) => e.bristolType === 3 || e.bristolType === 4);
+      if (currentFilter === 'top') list = list.filter((e) => e.rating >= 4.0);
+
+      if (currentSort === 'newest') {
+        list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      } else {
+        list.sort((a, b) => b.rating - a.rating || new Date(b.createdAt) - new Date(a.createdAt));
+      }
+
+      countEl.textContent = `${list.length} ${list.length === 1 ? 'log' : 'logs'}`;
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="bg-surface border border-borderWarm border-dashed rounded-lg p-10 text-center">
+            <p class="font-serif italic text-taupe text-sm">No journal entries match this filter.</p>
+            <button onclick="openLogModal()" class="mt-3 font-mono text-[11px] uppercase tracking-wider text-terracotta hover:underline">+ Log a new entry</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list
+        .map((entry) => {
+          const meta = BRISTOL_META[entry.bristolType] || BRISTOL_META[4];
+          const tagsHTML = (entry.tags || [])
+            .map((tag) => `<span class="font-mono text-[10px] text-taupe bg-obsidian border border-borderWarm px-1.5 py-0.5 rounded">${escapeHTML(tag)}</span>`)
+            .join('');
+
+          return `
+            <article class="bg-surface border border-borderWarm hover:border-[#38332e] transition rounded-lg p-4 flex gap-4">
+              <!-- Edition Poster Badge -->
+              <div class="w-[74px] shrink-0 rounded-md border border-white/10 grain-overlay flex flex-col items-center justify-between p-2 text-center select-none" style="background-color: ${meta.tint};">
+                <span class="font-mono text-[8.5px] font-semibold tracking-widest text-cream/70 uppercase">TYPE ${entry.bristolType}</span>
+                <div class="my-1.5" style="color: ${meta.accent};">${meta.svg}</div>
+                <span class="font-mono text-[8px] font-semibold tracking-[0.14em] uppercase border-t border-white/10 pt-1 w-full" style="color: ${meta.accent};">${meta.shortLabel}</span>
+              </div>
+
+              <!-- Entry Details -->
+              <div class="flex-1 min-w-0 flex flex-col justify-between">
+                <div>
+                  <!-- Top Row: Venue & Delete -->
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <svg class="w-3.5 h-3.5 text-terracotta shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                      </svg>
+                      <h3 class="font-serif font-bold text-[15px] text-cream truncate">${escapeHTML(entry.locationName)}</h3>
+                    </div>
+
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button onclick="openShareModal('${entry.id}')" title="Share review card" class="text-taupe/60 hover:text-terracotta transition p-0.5" aria-label="Share review card">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" />
+                        </svg>
+                      </button>
+                      <button onclick="deleteEntry('${entry.id}')" title="Delete entry" class="text-taupe/50 hover:text-red-400 transition p-0.5" aria-label="Delete entry">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Rating, Like, Clean Wipe & Timestamp -->
+                  <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 mt-1.5">
+                    <div class="flex items-center gap-0.5" title="${entry.rating.toFixed(1)} / 5.0">
+                      ${renderStarsSVG(entry.rating, 'w-3.5 h-3.5', entry.id)}
+                    </div>
+
+                    <button onclick="toggleLike('${entry.id}')" class="inline-flex items-center transition active:scale-90 ${entry.isLiked ? 'text-sage' : 'text-taupe/40 hover:text-sage'}" title="Toggle Favorite">
+                      <svg class="w-3.5 h-3.5" fill="${entry.isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+                      </svg>
+                    </button>
+
+                    ${entry.cleanWipe ? `<span class="font-mono text-[9.5px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-sageDark text-sage border border-sage/30">Clean Wipe</span>` : ''}
+                  </div>
+
+                  <!-- Editorial Review Quote -->
+                  ${entry.review
+                    ? `<p class="font-serif italic text-[13.5px] leading-relaxed text-cream/90 mt-2.5">&ldquo;${escapeHTML(entry.review)}&rdquo;</p>`
+                    : `<p class="font-serif italic text-xs text-taupe/60 mt-2">No notes recorded.</p>`
+                  }
+                </div>
+
+                <!-- Tags & Metadata Footer -->
+                <div class="mt-3 pt-2.5 border-t border-borderWarm/80 flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap gap-1">${tagsHTML}</div>
+                  <span class="font-mono text-[10px] text-taupe ml-auto">${formatRelativeDate(entry.createdAt)}</span>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    // =========================================================
+    // 6. RENDER: PLACES (VENUE CRITIC)
+    // =========================================================
+    function renderPlaces() {
+      const grid = document.getElementById('places-grid');
+      const countEl = document.getElementById('places-count');
+
+      const map = {};
+      entries.forEach((e) => {
+        const key = e.locationName.trim();
+        if (!map[key]) {
+          map[key] = {
+            name: key,
+            totalRating: 0,
+            visits: 0,
+            cleanWipes: 0,
+            bestBristolDist: 99,
+            bestBristol: e.bristolType,
+            coords: e.coords,
+          };
+        }
+        map[key].totalRating += e.rating;
+        map[key].visits += 1;
+        if (e.cleanWipe) map[key].cleanWipes += 1;
+        // Closest to Type 4 is considered "best"
+        const dist = Math.abs(e.bristolType - 4);
+        if (dist < map[key].bestBristolDist) {
+          map[key].bestBristolDist = dist;
+          map[key].bestBristol = e.bristolType;
+        }
+        if (!map[key].coords && e.coords) map[key].coords = e.coords;
+      });
+
+      const venues = Object.values(map)
+        .map((v) => ({ ...v, avg: v.totalRating / v.visits }))
+        .sort((a, b) => b.avg - a.avg || b.visits - a.visits);
+
+      countEl.textContent = `${venues.length} ${venues.length === 1 ? 'venue' : 'venues'}`;
+
+      if (venues.length === 0) {
+        grid.innerHTML = `<div class="bg-surface border border-borderWarm border-dashed rounded-lg p-8 text-center font-serif italic text-taupe text-sm">No venues logged yet.</div>`;
+        return;
+      }
+
+      grid.innerHTML = venues
+        .map((v, idx) => {
+          const bMeta = BRISTOL_META[v.bestBristol] || BRISTOL_META[4];
+          return `
+            <div class="bg-surface border border-borderWarm rounded-lg p-4 flex items-center justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-[11px] text-taupe/70">0${idx + 1}</span>
+                  <h3 class="font-serif font-bold text-base text-cream truncate">${escapeHTML(v.name)}</h3>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 font-mono text-[10.5px] text-taupe">
+                  <span>${v.visits} ${v.visits === 1 ? 'visit' : 'visits'}</span>
+                  <span class="text-borderWarm">•</span>
+                  <span>Best: <strong class="font-semibold" style="color:${bMeta.accent}">Type ${v.bestBristol}</strong></span>
+                  ${v.cleanWipes > 0 ? `<span class="text-borderWarm">•</span><span class="text-sage">${v.cleanWipes} clean</span>` : ''}
+                </div>
+                ${v.coords ? `<div class="font-mono text-[9.5px] text-taupe/55 mt-1">GPS ${escapeHTML(v.coords)}</div>` : ''}
+              </div>
+
+              <div class="text-right shrink-0 pl-3 border-l border-borderWarm">
+                <div class="font-serif font-bold text-2xl text-terracotta leading-none">${v.avg.toFixed(1)}</div>
+                <div class="font-mono text-[9px] uppercase tracking-widest text-taupe mt-1">Avg ★</div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      // Render or update interactive Leaflet map
+      renderPlacesMap();
+    }
+
+    function parseCoords(coordsStr) {
+      if (!coordsStr || typeof coordsStr !== 'string') return null;
+      const parts = coordsStr.split(',').map((s) => parseFloat(s.trim()));
+      if (parts.length !== 2 || Number.isNaN(parts[0]) || Number.isNaN(parts[1])) return null;
+      return parts;
+    }
+
+    function renderPlacesMap() {
+      const mapEl = document.getElementById('places-map');
+      if (!mapEl || typeof L === 'undefined') return;
+
+      if (!placesMap) {
+        placesMap = L.map('places-map', {
+          zoomControl: true,
+          scrollWheelZoom: false,
+        }).setView([-36.735, 144.265], 12);
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; OpenStreetMap &copy; CARTO',
+          subdomains: 'abcd',
+          maxZoom: 19,
+        }).addTo(placesMap);
+
+        placesMarkersLayer = L.layerGroup().addTo(placesMap);
+      }
+
+      placesMarkersLayer.clearLayers();
+      const bounds = [];
+
+      entries.forEach((e) => {
+        const latlng = parseCoords(e.coords);
+        if (!latlng) return;
+        bounds.push(latlng);
+        const meta = BRISTOL_META[e.bristolType] || BRISTOL_META[4];
+        const excerpt = e.review
+          ? escapeHTML(e.review.length > 90 ? e.review.slice(0, 90) + '…' : e.review)
+          : 'No notes recorded.';
+
+        const marker = L.circleMarker(latlng, {
+          radius: 7.5,
+          fillColor: '#E07A3F',
+          color: '#F2EFE9',
+          weight: 2,
+          opacity: 1,
+          fillOpacity: 0.92,
+        });
+
+        marker.bindPopup(`
+          <div style="min-width:170px; padding:2px 0;">
+            <div style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:14px; color:#F2EFE9; margin-bottom:4px;">${escapeHTML(e.locationName)}</div>
+            <div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:${meta.accent}; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:5px;">
+              Type ${e.bristolType} &bull; <span style="color:#E07A3F;">${e.rating.toFixed(1)} ★</span>
+            </div>
+            <div style="font-family:'Playfair Display',Georgia,serif; font-style:italic; font-size:12px; color:rgba(242,239,233,0.88); line-height:1.4;">&ldquo;${excerpt}&rdquo;</div>
+          </div>
+        `);
+
+        marker.addTo(placesMarkersLayer);
+      });
+
+      if (bounds.length > 0) {
+        placesMap.fitBounds(bounds, { padding: [36, 36], maxZoom: 13 });
+      }
+
+      // Ensure map resizes properly after tab becomes visible
+      setTimeout(() => {
+        if (placesMap) placesMap.invalidateSize();
+      }, 150);
+    }
+
+    // =========================================================
+    // 7. SHAREABLE REVIEW CARD GENERATOR
+    // =========================================================
+    function openShareModal(id) {
+      const entry = entries.find((e) => e.id === id);
+      if (!entry) return;
+      currentShareEntry = entry;
+      const meta = BRISTOL_META[entry.bristolType] || BRISTOL_META[4];
+      const dateStr = new Date(entry.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+      const quote = entry.review ? escapeHTML(entry.review) : 'No notes recorded.';
+
+      document.getElementById('share-card-preview').innerHTML = `
+        <div class="flex items-center justify-between border-b border-borderWarm pb-3.5 mb-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-md border border-terracotta/50 bg-surface flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9 8.5H19.8C22.4 8.5 24 11 24 14C24 17 22.4 19.5 19.8 19.5H9" fill="#E07A3F" />
+                <path d="M13.5 11.8H20.8M14.2 16.2H19.2" stroke="#1A1816" stroke-opacity="0.45" stroke-width="1.2" stroke-linecap="round" />
+                <ellipse cx="9" cy="14" rx="4.2" ry="5.5" fill="#F2EFE9" />
+                <ellipse cx="9" cy="14" rx="2.6" ry="3.5" stroke="#E07A3F" stroke-width="1.15" />
+                <ellipse cx="9" cy="14" rx="1" ry="1.35" fill="#E07A3F" />
+              </svg>
+            </div>
+            <div class="leading-none">
+              <div class="font-serif font-extrabold text-lg text-cream">logd<span class="text-terracotta">.</span></div>
+              <div class="font-mono text-[8.5px] uppercase tracking-[0.16em] text-taupe mt-0.5">The Porcelain Journal</div>
+            </div>
+          </div>
+          <span class="font-mono text-[9.5px] font-semibold uppercase tracking-widest px-2 py-1 rounded border" style="background:${meta.tint}; border-color:${meta.accent}55; color:${meta.accent};">
+            Type ${entry.bristolType}
+          </span>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-0.5">${renderStarsSVG(entry.rating, 'w-4 h-4', 'share')}</div>
+          ${entry.cleanWipe || entry.isLiked ? `<span class="font-mono text-[9px] uppercase tracking-wider px-2 py-0.5 rounded bg-sageDark text-sage border border-sage/35">${entry.cleanWipe ? 'Clean Wipe' : 'Liked ♥'}</span>` : ''}
+        </div>
+
+        <blockquote class="font-serif italic text-[15px] leading-relaxed text-cream my-4">
+          &ldquo;${quote}&rdquo;
+        </blockquote>
+
+        <div class="flex items-center justify-between pt-3.5 border-t border-borderWarm font-mono text-[10px] text-taupe">
+          <span class="flex items-center gap-1 truncate max-w-[65%]">
+            <svg class="w-3 h-3 text-terracotta shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+            </svg>
+            ${escapeHTML(entry.locationName)}
+          </span>
+          <span>${dateStr}</span>
+        </div>
+      `;
+
+      document.getElementById('share-modal').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeShareModal() {
+      document.getElementById('share-modal').classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    function copyShareText() {
+      if (!currentShareEntry) return;
+      const e = currentShareEntry;
+      const fullStars = Math.floor(e.rating);
+      const halfStar = e.rating % 1 >= 0.5 ? '½' : '';
+      const starsStr = '★'.repeat(fullStars) + halfStar;
+      const text = [
+        `logd. — ${e.locationName}`,
+        `${starsStr} (${e.rating.toFixed(1)}/5) · Bristol Type ${e.bristolType}${e.cleanWipe ? ' · Clean Wipe' : ''}`,
+        e.review ? `"${e.review}"` : '',
+      ].filter(Boolean).join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Review copied to clipboard');
+      } catch (err) {
+        showToast('Could not copy text');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function downloadSharePNG() {
+      if (!currentShareEntry) return;
+      const e = currentShareEntry;
+      const meta = BRISTOL_META[e.bristolType] || BRISTOL_META[4];
+      const dateStr = new Date(e.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+
+      const canvas = document.createElement('canvas');
+      const W = 1080;
+      const H = 680;
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      // Background espresso
+      ctx.fillStyle = '#11100F';
+      ctx.fillRect(0, 0, W, H);
+
+      // Inner card frame
+      ctx.fillStyle = '#1A1816';
+      ctx.strokeStyle = '#2E2A26';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(48, 48, W - 96, H - 96, 28);
+      ctx.fill();
+      ctx.stroke();
+
+      // Timber-log emblem inside frame
+      ctx.fillStyle = '#E07A3F';
+      ctx.beginPath();
+      ctx.roundRect(112, 106, 52, 34, 17);
+      ctx.fill();
+      ctx.fillStyle = '#F2EFE9';
+      ctx.beginPath();
+      ctx.ellipse(116, 123, 12, 17, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#E07A3F';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(116, 123, 7, 10, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#E07A3F';
+      ctx.beginPath();
+      ctx.ellipse(116, 123, 2.8, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Wordmark
+      ctx.fillStyle = '#F2EFE9';
+      ctx.font = 'bold 46px "Playfair Display", Georgia, serif';
+      ctx.fillText('logd.', 182, 134);
+
+      ctx.fillStyle = '#9A938A';
+      ctx.font = '500 18px "JetBrains Mono", monospace';
+      ctx.fillText('THE PORCELAIN JOURNAL', 182, 160);
+
+      // Bristol badge
+      ctx.fillStyle = meta.tint;
+      ctx.strokeStyle = meta.accent;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(W - 260, 104, 164, 48, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = meta.accent;
+      ctx.font = 'bold 20px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(`TYPE ${e.bristolType}`, W - 178, 135);
+      ctx.textAlign = 'left';
+
+      // Divider
+      ctx.strokeStyle = '#262320';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(96, 198);
+      ctx.lineTo(W - 96, 198);
+      ctx.stroke();
+
+      // Stars & score
+      const fullStars = Math.floor(e.rating);
+      const halfStar = e.rating % 1 >= 0.5 ? '½' : '';
+      ctx.fillStyle = '#E07A3F';
+      ctx.font = 'bold 38px "Playfair Display", Georgia, serif';
+      ctx.fillText(`${'★'.repeat(fullStars)}${halfStar}  ${e.rating.toFixed(1)} / 5.0`, 96, 266);
+
+      if (e.cleanWipe || e.isLiked) {
+        ctx.fillStyle = '#232D24';
+        ctx.strokeStyle = '#7A9E7E';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(W - 280, 232, 184, 44, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#7A9E7E';
+        ctx.font = 'bold 18px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(e.cleanWipe ? 'CLEAN WIPE' : 'LIKED ♥', W - 188, 260);
+        ctx.textAlign = 'left';
+      }
+
+      // Wrapped serif quote
+      ctx.fillStyle = '#F2EFE9';
+      ctx.font = 'italic 36px "Playfair Display", Georgia, serif';
+      const quoteText = `"${e.review || 'No notes recorded.'}"`;
+      const words = quoteText.split(' ');
+      let line = '';
+      let y = 350;
+      const maxWidth = W - 192;
+      const lineHeight = 52;
+      for (let i = 0; i < words.length; i++) {
+        const testLine = line + words[i] + ' ';
+        if (ctx.measureText(testLine).width > maxWidth && i > 0) {
+          ctx.fillText(line.trim(), 96, y);
+          line = words[i] + ' ';
+          y += lineHeight;
+          if (y > 510) break;
+        } else {
+          line = testLine;
+        }
+      }
+      if (y <= 510) ctx.fillText(line.trim(), 96, y);
+
+      // Footer divider
+      ctx.strokeStyle = '#262320';
+      ctx.beginPath();
+      ctx.moveTo(96, H - 126);
+      ctx.lineTo(W - 96, H - 126);
+      ctx.stroke();
+
+      // Venue & date
+      ctx.fillStyle = '#9A938A';
+      ctx.font = '500 22px "JetBrains Mono", monospace';
+      ctx.fillText(`📍 ${e.locationName}`, 96, H - 80);
+      ctx.textAlign = 'right';
+      ctx.fillText(dateStr, W - 96, H - 80);
+
+      const link = document.createElement('a');
+      link.download = `logd-review-${e.id}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('PNG downloaded');
+    }
+
+    // =========================================================
+    // 8. RENDER: STATS (EDITORIAL ANALYTICS)
+    // =========================================================
+    // 7. RENDER: STATS (EDITORIAL ANALYTICS)
+    // =========================================================
+    function renderStats() {
+      const total = entries.length;
+      const year2026 = entries.filter((e) => new Date(e.createdAt).getFullYear() === 2026).length;
+      const avg = total ? (entries.reduce((s, e) => s + e.rating, 0) / total).toFixed(1) : '0.0';
+      const liked = entries.filter((e) => e.isLiked).length;
+      const cleanCount = entries.filter((e) => e.cleanWipe).length;
+      const cleanPct = total ? `${Math.round((cleanCount / total) * 100)}%` : '0%';
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-year').textContent = year2026;
+      document.getElementById('stat-avg').textContent = avg;
+      document.getElementById('stat-vibe').textContent = cleanPct;
+      document.getElementById('stat-liked').textContent = `${liked} liked ♥`;
+
+      // Star Rating Histogram
+      const buckets = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
+      const counts = buckets.map((b) => entries.filter((e) => e.rating === b).length);
+      const maxC = Math.max(1, ...counts);
+
+      document.getElementById('rating-histogram').innerHTML = buckets
+        .map((b, i) => {
+          const c = counts[i];
+          const h = c > 0 ? Math.max(14, Math.round((c / maxC) * 100)) : 4;
+          return `
+            <div class="flex-1 flex flex-col items-center justify-end h-full group" title="${b}★: ${c}">
+              <span class="font-mono text-[9px] text-cream opacity-0 group-hover:opacity-100 transition mb-1">${c}</span>
+              <div class="w-full rounded-t-sm transition-all duration-300 ${c > 0 ? 'bg-terracotta' : 'bg-elevated'}" style="height:${h}%"></div>
+            </div>
+          `;
+        })
+        .join('');
+
+      // Bristol Distribution
+      const bCounts = {};
+      let modalType = null;
+      let modalMax = 0;
+      for (let t = 1; t <= 7; t++) {
+        const c = entries.filter((e) => e.bristolType === t).length;
+        bCounts[t] = c;
+        if (c > modalMax) {
+          modalMax = c;
+          modalType = t;
+        }
+      }
+      document.getElementById('stat-common-bristol').textContent = modalType ? `Modal: Type ${modalType}` : 'Modal: —';
+      const maxB = Math.max(1, ...Object.values(bCounts));
+
+      document.getElementById('bristol-distribution').innerHTML = [1, 2, 3, 4, 5, 6, 7]
+        .map((t) => {
+          const meta = BRISTOL_META[t];
+          const c = bCounts[t];
+          const pct = c > 0 ? Math.max(6, Math.round((c / maxB) * 100)) : 0;
+          return `
+            <div class="flex items-center gap-3 text-xs">
+              <div class="w-16 font-mono text-[10.5px] text-taupe shrink-0">Type ${t}</div>
+              <div class="flex-1 h-4 bg-obsidian rounded overflow-hidden border border-borderWarm">
+                <div class="h-full rounded transition-all duration-500" style="width:${pct}%; background-color:${meta.accent};"></div>
+              </div>
+              <div class="w-6 text-right font-mono text-[11px] text-cream font-medium">${c}</div>
+            </div>
+          `;
+        })
+        .join('');
+
+      // Top Tags
+      const tagMap = {};
+      entries.forEach((e) => {
+        (e.tags || []).forEach((tag) => {
+          tagMap[tag] = (tagMap[tag] || 0) + 1;
+        });
+      });
+      const sortedTags = Object.entries(tagMap).sort((a, b) => b[1] - a[1]);
+      const tagsContainer = document.getElementById('top-tags-list');
+      if (sortedTags.length === 0) {
+        tagsContainer.innerHTML = `<span class="font-serif italic text-xs text-taupe">No tags recorded yet.</span>`;
+      } else {
+        tagsContainer.innerHTML = sortedTags
+          .map(([tag, cnt]) => `<span class="font-mono text-[11px] bg-obsidian border border-borderWarm text-cream px-2.5 py-1 rounded">${escapeHTML(tag)} <span class="text-terracotta ml-1">${cnt}</span></span>`)
+          .join('');
+      }
+    }
+
+    function renderAll() {
+      renderJournal();
+      if (activeTab === 'places') renderPlaces();
+      if (activeTab === 'stats') renderStats();
+    }
+
+    // =========================================================
+    // 8. LOG ENTRY MODAL & CONTROLS
+    // =========================================================
+    function openLogModal() {
+      formBristol = 4;
+      formRating = 4.0;
+      formLiked = false;
+      formClean = false;
+      formTags = [];
+      formCoords = null;
+
+      document.getElementById('form-location').value = '';
+      const reviewEl = document.getElementById('form-review');
+      reviewEl.value = '';
+      reviewEl.placeholder = REVIEW_PLACEHOLDERS[Math.floor(Math.random() * REVIEW_PLACEHOLDERS.length)];
+
+      const statusEl = document.getElementById('form-gps-status');
+      statusEl.classList.add('hidden');
+      statusEl.textContent = '';
+
+      renderBristolPicker();
+      renderFormStars();
+      renderFormTags();
+      updateFormLikeUI();
+      updateFormCleanUI();
+
+      document.getElementById('log-modal').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeLogModal() {
+      document.getElementById('log-modal').classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    function renderBristolPicker() {
+      const container = document.getElementById('bristol-picker');
+      container.innerHTML = [1, 2, 3, 4, 5, 6, 7]
+        .map((t) => {
+          const active = formBristol === t;
+          const m = BRISTOL_META[t];
+          return `
+            <button type="button" onclick="selectFormBristol(${t})" class="flex flex-col items-center justify-center py-2 rounded border transition active:scale-95 ${active ? 'bg-elevated text-cream' : 'bg-obsidian border-borderWarm text-taupe hover:text-cream'}" style="${active ? `border-color:${m.accent}; color:${m.accent};` : ''}">
+              <span class="font-mono text-xs font-semibold">${t}</span>
+            </button>
+          `;
+        })
+        .join('');
+
+      const activeMeta = BRISTOL_META[formBristol];
+      document.getElementById('form-bristol-title').textContent = `Type ${formBristol} — ${activeMeta.name}`;
+      document.getElementById('form-bristol-title').style.color = activeMeta.accent;
+      document.getElementById('form-bristol-desc').textContent = `${activeMeta.name}: ${activeMeta.subtitle}.`;
+    }
+
+    function selectFormBristol(t) {
+      formBristol = t;
+      renderBristolPicker();
+    }
+
+    function renderFormStars() {
+      document.getElementById('form-rating-label').textContent = `${formRating.toFixed(1)} / 5.0`;
+      const container = document.getElementById('form-star-picker');
+      let out = '';
+      for (let i = 1; i <= 5; i++) {
+        const leftVal = i - 0.5;
+        let svg = '';
+        if (formRating >= i) {
+          svg = `<svg class="w-8 h-8 text-terracotta pointer-events-none" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+        } else if (formRating >= leftVal) {
+          svg = `<svg class="w-8 h-8 pointer-events-none" viewBox="0 0 24 24">
+            <defs><linearGradient id="form-half-${i}"><stop offset="50%" stop-color="#E07A3F"/><stop offset="50%" stop-color="#2E2A26"/></linearGradient></defs>
+            <path fill="url(#form-half-${i})" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>`;
+        } else {
+          svg = `<svg class="w-8 h-8 text-[#2E2A26] pointer-events-none" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+        }
+        out += `
+          <div class="relative w-8 h-8">
+            ${svg}
+            <button type="button" onclick="setFormRating(${leftVal})" aria-label="Rate ${leftVal}" class="absolute inset-y-0 left-0 w-1/2 z-10"></button>
+            <button type="button" onclick="setFormRating(${i})" aria-label="Rate ${i}" class="absolute inset-y-0 right-0 w-1/2 z-10"></button>
+          </div>
+        `;
+      }
+      container.innerHTML = out;
+    }
+
+    function setFormRating(val) {
+      formRating = val;
+      renderFormStars();
+    }
+
+    function toggleFormLike() {
+      formLiked = !formLiked;
+      updateFormLikeUI();
+    }
+
+    function updateFormLikeUI() {
+      const btn = document.getElementById('form-like-btn');
+      const icon = document.getElementById('form-like-icon');
+      if (formLiked) {
+        btn.className = 'flex flex-col items-center justify-center w-14 h-14 rounded-lg border border-sage/50 bg-sageDark text-sage transition active:scale-95';
+        icon.setAttribute('fill', 'currentColor');
+      } else {
+        btn.className = 'flex flex-col items-center justify-center w-14 h-14 rounded-lg border border-borderWarm bg-surface text-taupe hover:text-cream transition active:scale-95';
+        icon.setAttribute('fill', 'none');
+      }
+    }
+
+    function toggleFormClean() {
+      formClean = !formClean;
+      updateFormCleanUI();
+    }
+
+    function updateFormCleanUI() {
+      const btn = document.getElementById('form-clean-btn');
+      if (formClean) {
+        btn.textContent = 'Achieved ✓';
+        btn.className = 'px-3 py-1.5 rounded border font-mono text-[10.5px] uppercase tracking-wider transition active:scale-95 bg-sageDark border-sage/50 text-sage';
+      } else {
+        btn.textContent = 'Off';
+        btn.className = 'px-3 py-1.5 rounded border font-mono text-[10.5px] uppercase tracking-wider transition active:scale-95 bg-surface border-borderWarm text-taupe';
+      }
+    }
+
+    function renderFormTags() {
+      const container = document.getElementById('form-tags-picker');
+      container.innerHTML = AVAILABLE_TAGS.map((tag) => {
+        const selected = formTags.includes(tag);
+        return `
+          <button type="button" onclick="toggleFormTag('${tag}')" class="px-2.5 py-1 rounded font-mono text-[11px] border transition active:scale-95 ${selected ? 'bg-terracotta/15 border-terracotta/70 text-terracotta' : 'bg-obsidian border-borderWarm text-taupe hover:text-cream'}">
+            ${tag}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleFormTag(tag) {
+      if (formTags.includes(tag)) {
+        formTags = formTags.filter((t) => t !== tag);
+      } else {
+        formTags.push(tag);
+      }
+      renderFormTags();
+    }
+
+    function useGPS() {
+      const status = document.getElementById('form-gps-status');
+      const input = document.getElementById('form-location');
+      status.classList.remove('hidden');
+      status.textContent = 'Acquiring coordinates...';
+      status.className = 'font-mono text-[10.5px] text-taupe mt-1';
+
+      if (!navigator.geolocation) {
+        input.value = 'Eaglehawk, VIC';
+        formCoords = '-36.7167, 144.2500';
+        status.textContent = 'GPS unavailable — pinned Eaglehawk, VIC';
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          formCoords = `${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;
+          if (!input.value.trim()) input.value = 'Eaglehawk, VIC';
+          status.textContent = `Pinned: ${formCoords}`;
+          status.className = 'font-mono text-[10.5px] text-sage mt-1';
+        },
+        () => {
+          if (!input.value.trim()) input.value = 'Eaglehawk, VIC';
+          formCoords = '-36.7167, 144.2500';
+          status.textContent = 'Permission denied — using fallback pin (Eaglehawk, VIC)';
+          status.className = 'font-mono text-[10.5px] text-terracotta mt-1';
+        },
+        { timeout: 5000 }
+      );
+    }
+
+    function saveEntry() {
+      const locationName = document.getElementById('form-location').value.trim();
+      const review = document.getElementById('form-review').value.trim();
+
+      if (!locationName) {
+        const input = document.getElementById('form-location');
+        input.focus();
+        input.classList.add('border-terracotta');
+        return;
+      }
+
+      const newEntry = {
+        id: 'log_' + Date.now(),
+        createdAt: new Date().toISOString(),
+        bristolType: formBristol,
+        rating: formRating,
+        isLiked: formLiked,
+        cleanWipe: formClean,
+        tags: [...formTags],
+        locationName,
+        coords: formCoords,
+        review,
+      };
+
+      entries.unshift(newEntry);
+      persistData();
+      closeLogModal();
+      switchTab('journal');
+      showToast('Published to logd.');
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
