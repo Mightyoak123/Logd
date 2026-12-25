@@ -133,6 +133,18 @@
     .leaflet-control-attribution a {
       color: #E07A3F !important;
     }
+    /* Give free OpenStreetMap tiles a sleek dark Google-Maps-style tint */
+    .dark-osm-tiles {
+      filter: invert(92%) hue-rotate(180deg) brightness(0.92) contrast(0.9);
+    }
+    @keyframes gpsPulse {
+      0% { transform: scale(0.9); opacity: 0.9; }
+      70% { transform: scale(2.4); opacity: 0; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+    .gps-pulse-ring {
+      animation: gpsPulse 2s ease-out infinite;
+    }
   </style>
 </head>
 <body class="bg-obsidian text-cream font-sans antialiased min-h-screen selection:bg-terracotta/30 selection:text-cream">
@@ -1147,6 +1159,7 @@
     let currentShareEntry = null;
     let placesMap = null;
     let placesMarkersLayer = null;
+    let userLocationLayer = null;
     let nearbyBathroomsLayer = null;
     let lastFoundBathrooms = [];
     let autoScannedBathrooms = false;
@@ -1625,12 +1638,40 @@
       const mapEl = document.getElementById('places-map');
       if (mapEl && typeof L !== 'undefined') {
         if (!placesMap) {
-          placesMap = L.map('places-map', { zoomControl: true }).setView([-36.735, 144.262], 12);
-          L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-            attribution: '&copy; OpenStreetMap &copy; CARTO',
+          placesMap = L.map('places-map', { zoomControl: true }).setView([-36.735, 144.262], 13);
+          L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors',
             maxZoom: 19,
+            className: 'dark-osm-tiles',
           }).addTo(placesMap);
           placesMarkersLayer = L.layerGroup().addTo(placesMap);
+          userLocationLayer = L.layerGroup().addTo(placesMap);
+
+          // Live "You Are Here" pulsing GPS dot
+          if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+              (pos) => {
+                const lat = pos.coords.latitude;
+                const lon = pos.coords.longitude;
+                if (userLocationLayer) {
+                  userLocationLayer.clearLayers();
+                  const gpsIcon = L.divIcon({
+                    className: 'bg-transparent border-0',
+                    html: `<div style="position:relative; width:18px; height:18px;">
+                      <div class="gps-pulse-ring" style="position:absolute; inset:0; border-radius:9999px; background:#60A5FA;"></div>
+                      <div style="position:absolute; inset:3px; border-radius:9999px; background:#3B82F6; border:2px solid #F2EFE9; box-shadow:0 0 8px rgba(59,130,246,0.8);"></div>
+                    </div>`,
+                    iconSize: [18, 18],
+                    iconAnchor: [9, 9],
+                  });
+                  L.marker([lat, lon], { icon: gpsIcon }).bindPopup('<span style="font-family:JetBrains Mono,monospace;font-size:11px;color:#F2EFE9;">You are here</span>').addTo(userLocationLayer);
+                  placesMap.setView([lat, lon], 14);
+                }
+              },
+              () => {},
+              { timeout: 6000 }
+            );
+          }
         }
         placesMarkersLayer.clearLayers();
 
@@ -1647,6 +1688,31 @@
         if (mapFilter === 'mine') pins = minePins;
         if (mapFilter === 'friends') pins = friendPins;
         if (mapFilter === 'public') pins = [];
+
+        // Plot Google-Maps-style rating pill tags directly on the map
+        pins.forEach((p) => {
+          const parts = String(p.coords).split(',').map((s) => parseFloat(s.trim()));
+          if (parts.length !== 2 || Number.isNaN(parts[0]) || Number.isNaN(parts[1])) return;
+          const [lat, lon] = parts;
+          const displayScore = p.facilityRating != null ? Number(p.facilityRating).toFixed(1) : Number(p.rating).toFixed(1);
+          const bg = p.isMine ? '#E07A3F' : '#7A9E7E';
+          const tagIcon = L.divIcon({
+            className: 'bg-transparent border-0',
+            html: `<div style="display:inline-flex; align-items:center; gap:3px; background:${bg}; color:#11100F; font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:700; padding:2px 6px; border-radius:9999px; border:1.5px solid #F2EFE9; box-shadow:0 3px 10px rgba(0,0,0,0.45); white-space:nowrap;">${displayScore}★</div>`,
+            iconSize: [44, 22],
+            iconAnchor: [22, 11],
+          });
+          L.marker([lat, lon], { icon: tagIcon })
+            .bindPopup(`
+              <div style="min-width:170px;">
+                <div style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:13.5px; color:#F2EFE9;">${escapeHTML(p.locationName)}</div>
+                <div style="font-family:'JetBrains Mono',monospace; font-size:9.5px; color:#9A938A; margin:2px 0 5px;">${p.isMine ? 'You' : '@' + escapeHTML(p.username)} &bull; ${escapeHTML(p.facilityType || 'Venue')}</div>
+                <div style="font-family:'JetBrains Mono',monospace; font-size:10.5px; color:#E07A3F; font-weight:600; margin-bottom:4px;">${Number(p.rating).toFixed(1)}★ Critique${p.facilityRating != null ? ' &bull; ' + Number(p.facilityRating).toFixed(1) + '★ Venue' : ''}</div>
+                ${p.review ? `<div style="font-family:'Playfair Display',Georgia,serif; font-style:italic; font-size:11.5px; color:#F2EFE9; opacity:0.9;">"${escapeHTML(p.review.slice(0, 90))}${p.review.length > 90 ? '…' : ''}"</div>` : ''}
+              </div>
+            `)
+            .addTo(placesMarkersLayer);
+        });
 
         if (nearbyBathroomsLayer) {
           if (mapFilter === 'mine' || mapFilter === 'friends') {
