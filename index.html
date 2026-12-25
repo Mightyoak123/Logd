@@ -665,7 +665,6 @@
           {
             headers: {
               apikey: SUPABASE_ANON_KEY,
-              Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
             },
           }
         );
@@ -697,12 +696,11 @@
     async function pushLogToSupabase(entry) {
       if (!isSupabaseEnabled || !entry.shared) return;
       try {
-        await fetch(`${SUPABASE_URL}/rest/v1/logs`, {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/logs`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
             Prefer: 'return=minimal',
           },
           body: JSON.stringify({
@@ -719,9 +717,16 @@
             tags: entry.tags || [],
           }),
         });
+        if (!res.ok) {
+          const errText = await res.text();
+          console.warn('Supabase push failed:', res.status, errText);
+          showToast(`Sync error (${res.status}) — check Supabase table/RLS`);
+          return;
+        }
         fetchRemoteLogs();
       } catch (err) {
         console.warn('Supabase push skipped:', err);
+        showToast('Offline — saved locally only');
       }
     }
 
@@ -996,9 +1001,13 @@
         }
       });
       if (tab === 'journal') renderJournal();
-      if (tab === 'friends') renderFriends();
+      if (tab === 'friends') {
+        renderFriends();
+        fetchRemoteLogs();
+      }
       if (tab === 'places') {
         renderPlaces();
+        fetchRemoteLogs();
         setTimeout(() => { if (placesMap) placesMap.invalidateSize(); }, 120);
       }
       if (tab === 'stats') renderStats();
@@ -1301,8 +1310,9 @@
         const minePins = entries
           .filter((e) => e.coords)
           .map((e) => ({ ...e, isMine: true, username: userHandle }));
-        const friendPins = SAMPLE_FRIEND_ENTRIES
-          .filter((e) => e.coords)
+        const friendSource = remoteFriendEntries.length > 0 ? remoteFriendEntries : SAMPLE_FRIEND_ENTRIES;
+        const friendPins = friendSource
+          .filter((e) => e.coords && !e.isMine)
           .map((e) => ({ ...e, isMine: false }));
 
         let pins = [];
