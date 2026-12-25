@@ -246,6 +246,11 @@
             <!-- Dynamically populated when tapping any @handle -->
           </div>
 
+          <!-- Circle Leaderboard Card -->
+          <div id="friends-leaderboard" class="bg-surface border border-borderWarm rounded-lg p-3.5 space-y-2.5">
+            <!-- Dynamically populated -->
+          </div>
+
           <!-- Facility Filter Pills -->
           <div id="friends-filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
             <!-- Dynamically populated -->
@@ -424,6 +429,27 @@
             Restore Sample Entries
           </button>
         </div>
+
+        <!-- Install as Home Screen App Guide -->
+        <div id="install-guide-card" class="bg-surface border border-borderWarm rounded-lg p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-terracotta"></span>
+              <h3 class="font-serif text-sm font-semibold text-cream">Install logd. on Your Phone</h3>
+            </div>
+            <button onclick="document.getElementById('install-guide-card').classList.add('hidden')" class="font-mono text-[9.5px] uppercase tracking-wider text-taupe hover:text-cream">Hide</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px] font-mono text-taupe">
+            <div class="bg-obsidian/60 border border-borderWarm rounded p-2.5 space-y-1">
+              <div class="text-cream font-semibold uppercase tracking-wider text-[10px]">iPhone (Safari)</div>
+              <p class="font-sans text-[11.5px] leading-snug">Tap the <strong class="text-cream">Share</strong> icon → scroll down and tap <strong class="text-cream">Add to Home Screen</strong>.</p>
+            </div>
+            <div class="bg-obsidian/60 border border-borderWarm rounded p-2.5 space-y-1">
+              <div class="text-cream font-semibold uppercase tracking-wider text-[10px]">Android (Chrome)</div>
+              <p class="font-sans text-[11.5px] leading-snug">Tap the <strong class="text-cream">⋮ Menu</strong> icon → tap <strong class="text-cream">Add to Home screen</strong> or <strong class="text-cream">Install app</strong>.</p>
+            </div>
+          </div>
+        </div>
       </section>
 
     </main>
@@ -483,7 +509,7 @@
             <ellipse cx="9" cy="14" rx="2.6" ry="3.5" stroke="#E07A3F" stroke-width="1.15" />
             <ellipse cx="9" cy="14" rx="1" ry="1.35" fill="#E07A3F" />
           </svg>
-          <h2 class="font-serif text-base font-bold text-cream">New Field Entry</h2>
+          <h2 id="log-modal-title" class="font-serif text-base font-bold text-cream">New Field Entry</h2>
         </div>
         <button onclick="saveEntry()" class="font-mono text-xs uppercase tracking-wider font-semibold text-terracotta hover:text-[#f2955d] transition">Save</button>
       </div>
@@ -546,9 +572,26 @@
 
         <!-- 4. Facility Type Picker -->
         <div>
-          <label class="block font-mono text-[10.5px] uppercase tracking-widest text-taupe mb-2">Facility Type</label>
+          <label class="block font-mono text-[10px] uppercase tracking-widest text-taupe mb-2">Facility Type</label>
           <div id="form-facility-picker" class="flex flex-wrap gap-1.5">
             <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- 4B. Facility / Venue Rating (out of 5) -->
+        <div class="bg-obsidian/60 border border-borderWarm rounded-lg p-3.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="font-mono text-[10px] uppercase tracking-widest text-taupe mb-1.5">
+                Facility Score <span id="form-facility-rating-label" class="text-sage ml-1 font-semibold">4.0 / 5.0</span>
+              </div>
+              <div id="form-facility-star-picker" class="flex items-center gap-1 select-none">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+            <div class="text-right font-mono text-[9.5px] text-taupe leading-tight max-w-[115px]">
+              Cleanliness, lighting &amp; lock integrity
+            </div>
           </div>
         </div>
 
@@ -586,7 +629,7 @@
           <textarea id="form-review" rows="3" placeholder="Critique the pacing, atmosphere, and finale..." class="w-full bg-obsidian border border-borderWarm focus:border-terracotta rounded p-3 font-serif text-sm text-cream placeholder:text-taupe/50 focus:outline-none transition resize-none"></textarea>
         </div>
 
-        <button type="submit" class="w-full bg-terracotta hover:bg-[#ea854a] active:scale-[0.99] transition text-[#11100F] font-semibold text-xs uppercase tracking-[0.16em] py-3.5 rounded shadow-lg shadow-terracotta/15">
+        <button id="log-submit-btn" type="submit" class="w-full bg-terracotta hover:bg-[#ea854a] active:scale-[0.99] transition text-[#11100F] font-semibold text-xs uppercase tracking-[0.16em] py-3.5 rounded shadow-lg shadow-terracotta/15">
           Publish to Journal
         </button>
       </form>
@@ -669,6 +712,8 @@
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxpb3FicnN1Y2VycnJpZndqZ2llIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNzk5OTYsImV4cCI6MjExMzc1NTk5Nn0.wIfWousyWJSyY7buTX2YIAoXLyMWqsHJ3gJ4tzICYKM';
     const isSupabaseEnabled = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
     let remoteFriendEntries = [];
+    let commentsByLogId = {};
+    let openCommentLogIds = {};
 
     async function fetchRemoteLogs() {
       if (!isSupabaseEnabled) return;
@@ -691,6 +736,7 @@
             createdAt: r.created_at || new Date().toISOString(),
             bristolType: r.bristol_type || 4,
             rating: Number(r.rating) || 4.0,
+            facilityRating: r.facility_rating != null ? Number(r.facility_rating) : null,
             cleanWipe: Boolean(r.clean_wipe),
             facilityType: r.facility_type || 'Public Restroom',
             locationName: r.location_name || 'Unknown Venue',
@@ -703,8 +749,80 @@
           if (activeTab === 'friends') renderFriends();
           if (activeTab === 'places') renderPlaces();
         }
+        await fetchRemoteComments();
       } catch (err) {
         console.warn('Supabase fetch skipped:', err);
+      }
+    }
+
+    async function fetchRemoteComments() {
+      if (!isSupabaseEnabled) return;
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/comments?select=*&order=created_at.asc&limit=200`,
+          {
+            headers: {
+              apikey: SUPABASE_ANON_KEY,
+              Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+            },
+          }
+        );
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (Array.isArray(rows)) {
+          const map = {};
+          rows.forEach((c) => {
+            if (!map[c.log_id]) map[c.log_id] = [];
+            map[c.log_id].push(c);
+          });
+          commentsByLogId = map;
+          if (activeTab === 'friends') renderFriends();
+        }
+      } catch (err) {
+        console.warn('Comments fetch skipped:', err);
+      }
+    }
+
+    function toggleCommentsPanel(logId) {
+      openCommentLogIds[logId] = !openCommentLogIds[logId];
+      renderFriends();
+    }
+
+    async function submitComment(logId) {
+      const inp = document.getElementById(`comment-input-${logId}`);
+      if (!inp) return;
+      const body = inp.value.trim();
+      if (!body) return;
+      const newComment = {
+        id: 'cmt_' + Date.now(),
+        log_id: logId,
+        username: userHandle,
+        body,
+        created_at: new Date().toISOString(),
+      };
+      if (!commentsByLogId[logId]) commentsByLogId[logId] = [];
+      commentsByLogId[logId].push(newComment);
+      inp.value = '';
+      renderFriends();
+
+      if (isSupabaseEnabled) {
+        try {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/comments`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              apikey: SUPABASE_ANON_KEY,
+              Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+              Prefer: 'return=minimal',
+            },
+            body: JSON.stringify(newComment),
+          });
+          if (!res.ok) {
+            showToast('Comment saved locally (run comments SQL)');
+          }
+        } catch (err) {
+          console.warn('Comment push skipped:', err);
+        }
       }
     }
 
@@ -784,6 +902,7 @@
             username: userHandle,
             bristol_type: entry.bristolType,
             rating: entry.rating,
+            facility_rating: entry.facilityRating,
             clean_wipe: entry.cleanWipe,
             facility_type: entry.facilityType,
             location_name: entry.locationName,
@@ -803,6 +922,37 @@
       } catch (err) {
         console.warn('Supabase push skipped:', err);
         showToast('Offline — saved locally only');
+      }
+    }
+
+    async function patchLogInSupabase(entry) {
+      if (!isSupabaseEnabled || !entry.shared) return;
+      try {
+        await fetch(
+          `${SUPABASE_URL}/rest/v1/logs?id=eq.${encodeURIComponent(entry.id)}`,
+          {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              apikey: SUPABASE_ANON_KEY,
+              Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+              Prefer: 'return=minimal',
+            },
+            body: JSON.stringify({
+              bristol_type: entry.bristolType,
+              rating: entry.rating,
+              facility_rating: entry.facilityRating,
+              clean_wipe: entry.cleanWipe,
+              facility_type: entry.facilityType,
+              location_name: entry.locationName,
+              coords: entry.coords,
+              review: entry.review,
+              tags: entry.tags || [],
+            }),
+          }
+        );
+      } catch (err) {
+        console.warn('Patch log skipped:', err);
       }
     }
 
@@ -980,8 +1130,10 @@
     let mapFilter = 'all';
 
     // Form state
+    let editingEntryId = null;
     let formBristol = 4;
     let formRating = 4.0;
+    let formFacilityRating = 4.0;
     let formLiked = false;
     let formClean = false;
     let formFacility = 'Home';
@@ -1218,9 +1370,10 @@
               </div>
 
               <div class="flex items-center justify-between text-xs">
-                <div class="flex items-center gap-1.5">
+                <div class="flex flex-wrap items-center gap-2">
                   <span class="tracking-wide">${renderStarsHTML(e.rating)}</span>
                   <span class="font-mono text-[11px] text-taupe">${e.rating.toFixed(1)}</span>
+                  ${e.facilityRating != null ? `<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-elevated border border-borderWarm text-sage">Venue ${Number(e.facilityRating).toFixed(1)}★</span>` : ''}
                 </div>
                 ${e.cleanWipe ? `<span class="font-mono text-[9.5px] uppercase tracking-wider px-2 py-0.5 rounded bg-sageDark border border-sage/50 text-sage">Clean Wipe</span>` : ''}
               </div>
@@ -1232,6 +1385,7 @@
               <div class="flex items-center justify-between pt-2.5 border-t border-borderWarm">
                 <div class="flex items-center gap-3">
                   <button type="button" onclick="toggleEntryLike('${e.id}')" class="font-mono text-[10.5px] uppercase tracking-wider transition ${e.isLiked ? 'text-sage' : 'text-taupe hover:text-cream'}">${e.isLiked ? '♥ Liked' : '♡ Like'}</button>
+                  <button type="button" onclick="openEditModal('${e.id}')" class="font-mono text-[10.5px] uppercase tracking-wider text-taupe hover:text-cream transition">Edit</button>
                   <button type="button" onclick="openShareModal('${e.id}')" class="font-mono text-[10.5px] uppercase tracking-wider text-taupe hover:text-terracotta transition">Share</button>
                 </div>
                 <button type="button" onclick="deleteEntry('${e.id}')" class="font-mono text-[10px] uppercase tracking-wider text-taupe/70 hover:text-red-400 transition">Delete</button>
@@ -1326,33 +1480,43 @@
         })
         .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
-      // Profile filter banner
-      if (friendsProfileFilter && profileBanner) {
-        const userPosts = combined.filter((e) => e.username === friendsProfileFilter);
-        const avg = userPosts.length
-          ? (userPosts.reduce((s, e) => s + e.rating, 0) / userPosts.length).toFixed(1)
-          : '0.0';
-        const cleanPct = userPosts.length
-          ? Math.round((userPosts.filter((e) => e.cleanWipe).length / userPosts.length) * 100)
-          : 0;
-        profileBanner.classList.remove('hidden');
-        profileBanner.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5">
-              <div class="w-9 h-9 rounded-full bg-elevated border border-terracotta/50 flex items-center justify-center font-serif font-bold text-terracotta uppercase">
-                ${escapeHTML(friendsProfileFilter.charAt(0))}
-              </div>
-              <div>
-                <div class="font-mono text-xs font-semibold text-cream">@${escapeHTML(friendsProfileFilter)}</div>
-                <div class="font-mono text-[10px] text-taupe">${userPosts.length} ${userPosts.length === 1 ? 'log' : 'logs'} &bull; ${avg}★ avg &bull; ${cleanPct}% clean wipe</div>
-              </div>
+      // Render Circle Leaderboard
+      const lbEl = document.getElementById('friends-leaderboard');
+      if (lbEl) {
+        const statsMap = {};
+        combined.forEach((e) => {
+          if (!statsMap[e.username]) {
+            statsMap[e.username] = { username: e.username, count: 0, ratingSum: 0, cleanCount: 0 };
+          }
+          statsMap[e.username].count += 1;
+          statsMap[e.username].ratingSum += e.rating;
+          if (e.cleanWipe) statsMap[e.username].cleanCount += 1;
+        });
+        const ranked = Object.values(statsMap).sort((a, b) => b.count - a.count || b.ratingSum / b.count - a.ratingSum / a.count).slice(0, 4);
+        const medals = ['🥇', '🥈', '🥉', '4.'];
+        lbEl.innerHTML = ranked.length
+          ? `
+            <div class="flex items-center justify-between border-b border-borderWarm pb-1.5">
+              <span class="font-mono text-[10px] uppercase tracking-widest text-terracotta font-semibold">Circle Leaderboard</span>
+              <span class="font-mono text-[9.5px] text-taupe">${ranked.length} active</span>
             </div>
-            <button type="button" onclick="setFriendsProfileFilter(null)" class="font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded bg-obsidian border border-borderWarm text-taupe hover:text-cream transition">All Feed</button>
-          </div>
-        `;
-        combined = userPosts;
-      } else if (profileBanner) {
-        profileBanner.classList.add('hidden');
+            <div class="space-y-1.5">
+              ${ranked
+                .map((u, idx) => {
+                  const avg = (u.ratingSum / u.count).toFixed(1);
+                  const cleanPct = Math.round((u.cleanCount / u.count) * 100);
+                  const safeU = escapeHTML(u.username).replace(/'/g, "\\'");
+                  return `
+                    <button type="button" onclick="setFriendsProfileFilter('${safeU}')" class="w-full flex items-center justify-between bg-obsidian/60 hover:bg-elevated border border-borderWarm rounded px-2.5 py-1.5 transition text-left">
+                      <span class="font-mono text-[11px] text-cream truncate"><span class="mr-1.5">${medals[idx] || ''}</span>@${escapeHTML(u.username)}</span>
+                      <span class="font-mono text-[10px] text-taupe shrink-0">${u.count} logs &bull; ${avg}★ &bull; ${cleanPct}% clean</span>
+                    </button>
+                  `;
+                })
+                .join('')}
+            </div>
+          `
+          : '';
       }
 
       if (friendsFacilityFilter !== 'All') {
@@ -1372,6 +1536,8 @@
           const dateStr = new Date(e.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
           const safeUser = escapeHTML(e.username).replace(/'/g, "\\'");
           const canDelete = e.isMine || e.username === userHandle;
+          const postComments = commentsByLogId[e.id] || [];
+          const commentsOpen = Boolean(openCommentLogIds[e.id]);
           return `
             <article class="bg-surface border border-borderWarm rounded-lg p-4 space-y-2.5 shadow-md">
               <div class="flex items-start justify-between gap-2">
@@ -1387,19 +1553,47 @@
                 </div>
                 <span class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded border shrink-0" style="color:${meta.accent}; border-color:${meta.accent}; background:${meta.tint};">Type ${e.bristolType}</span>
               </div>
-              <div class="flex items-center gap-2 text-xs">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
                 <span class="tracking-wide">${renderStarsHTML(e.rating)}</span>
                 <span class="font-mono text-[11px] text-taupe">${e.rating.toFixed(1)}</span>
+                ${e.facilityRating != null ? `<span class="font-mono text-[9.5px] px-1.5 py-0.5 rounded bg-elevated border border-borderWarm text-sage">Venue ${Number(e.facilityRating).toFixed(1)}★</span>` : ''}
                 ${e.cleanWipe ? `<span class="font-mono text-[9.5px] uppercase tracking-wider px-2 py-0.5 rounded bg-sageDark border border-sage/50 text-sage ml-auto">Clean Wipe</span>` : ''}
               </div>
               ${e.review ? `<p class="font-serif italic text-sm text-cream/90 leading-relaxed">"${escapeHTML(e.review)}"</p>` : ''}
               <div class="flex items-center justify-between pt-2 border-t border-borderWarm">
                 <div class="flex items-center gap-4">
                   <button type="button" onclick="toggleFriendLike('${e.id}')" class="font-mono text-[10.5px] uppercase tracking-wider transition ${liked ? 'text-sage' : 'text-taupe hover:text-cream'}">${liked ? '♥' : '♡'} ${likeCount > 0 ? likeCount : 'Like'}</button>
+                  <button type="button" onclick="toggleCommentsPanel('${e.id}')" class="font-mono text-[10.5px] uppercase tracking-wider transition ${commentsOpen ? 'text-terracotta' : 'text-taupe hover:text-cream'}">Comments${postComments.length ? ` (${postComments.length})` : ''}</button>
                   <button type="button" onclick="openShareModal('${e.id}')" class="font-mono text-[10.5px] uppercase tracking-wider text-taupe hover:text-terracotta transition">Share</button>
                 </div>
                 ${canDelete ? `<button type="button" onclick="deleteRemoteLog('${e.id}')" class="font-mono text-[10px] uppercase tracking-wider text-taupe/70 hover:text-red-400 transition">Delete</button>` : ''}
               </div>
+              ${
+                commentsOpen
+                  ? `
+                    <div class="pt-2.5 mt-1 border-t border-borderWarm/70 space-y-2">
+                      ${
+                        postComments.length
+                          ? postComments
+                              .map(
+                                (c) => `
+                                  <div class="bg-obsidian/60 border border-borderWarm rounded px-2.5 py-1.5 text-xs">
+                                    <span class="font-mono text-[10px] text-sage font-semibold">@${escapeHTML(c.username)}</span>
+                                    <span class="text-cream/90 ml-1.5">${escapeHTML(c.body)}</span>
+                                  </div>
+                                `
+                              )
+                              .join('')
+                          : `<p class="font-serif italic text-[11px] text-taupe">No comments yet — be the first critic.</p>`
+                      }
+                      <form onsubmit="event.preventDefault(); submitComment('${e.id}');" class="flex gap-1.5">
+                        <input id="comment-input-${e.id}" type="text" maxlength="160" placeholder="Add a critique..." class="flex-1 bg-obsidian border border-borderWarm focus:border-terracotta rounded px-2.5 py-1.5 text-xs text-cream placeholder:text-taupe/50 focus:outline-none" />
+                        <button type="submit" class="bg-terracotta text-[#11100F] font-mono text-[10px] uppercase tracking-wider font-semibold px-3 py-1.5 rounded">Post</button>
+                      </form>
+                    </div>
+                  `
+                  : ''
+              }
             </article>
           `;
         })
@@ -1480,10 +1674,14 @@
       entries.forEach((e) => {
         const key = e.locationName || 'Unknown Venue';
         if (!venueMap[key]) {
-          venueMap[key] = { name: key, facilityType: e.facilityType || 'Venue', count: 0, totalRating: 0, cleanCount: 0 };
+          venueMap[key] = { name: key, facilityType: e.facilityType || 'Venue', count: 0, totalRating: 0, facSum: 0, facCount: 0, cleanCount: 0 };
         }
         venueMap[key].count += 1;
         venueMap[key].totalRating += e.rating;
+        if (e.facilityRating != null) {
+          venueMap[key].facSum += Number(e.facilityRating);
+          venueMap[key].facCount += 1;
+        }
         if (e.cleanWipe) venueMap[key].cleanCount += 1;
       });
 
@@ -1501,14 +1699,16 @@
       grid.innerHTML = venues
         .map((v) => {
           const avg = (v.totalRating / v.count).toFixed(1);
+          const facAvg = v.facCount ? (v.facSum / v.facCount).toFixed(1) : null;
           return `
             <div class="bg-surface border border-borderWarm rounded-lg p-3.5 flex items-center justify-between gap-3">
               <div class="min-w-0">
                 <h3 class="font-serif font-bold text-sm text-cream truncate">${escapeHTML(v.name)}</h3>
-                <div class="flex items-center gap-2 font-mono text-[10px] text-taupe mt-0.5">
+                <div class="flex flex-wrap items-center gap-2 font-mono text-[10px] text-taupe mt-0.5">
                   <span class="uppercase">${escapeHTML(v.facilityType)}</span>
                   <span>&bull;</span>
                   <span>${v.count} ${v.count === 1 ? 'visit' : 'visits'}</span>
+                  ${facAvg ? `<span>&bull;</span><span class="text-sage">Venue ${facAvg}★</span>` : ''}
                   ${v.cleanCount ? `<span>&bull;</span><span class="text-sage">${v.cleanCount} clean</span>` : ''}
                 </div>
               </div>
@@ -2041,8 +2241,10 @@
     // 8. LOG ENTRY MODAL & CONTROLS
     // =========================================================
     function openLogModal() {
+      editingEntryId = null;
       formBristol = 4;
       formRating = 4.0;
+      formFacilityRating = 4.0;
       formLiked = false;
       formClean = false;
       formFacility = 'Home';
@@ -2050,6 +2252,8 @@
       formTags = [];
       formCoords = null;
 
+      document.getElementById('log-modal-title').textContent = 'New Field Entry';
+      document.getElementById('log-submit-btn').textContent = 'Publish to Journal';
       document.getElementById('form-location').value = '';
       const reviewEl = document.getElementById('form-review');
       reviewEl.value = '';
@@ -2065,6 +2269,39 @@
 
       renderBristolPicker();
       renderFormStars();
+      renderFormFacilityStars();
+      renderFormTags();
+      renderFormFacility();
+      updateFormLikeUI();
+      updateFormCleanUI();
+      updateFormShareUI();
+
+      document.getElementById('log-modal').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function openEditModal(id) {
+      const e = entries.find((x) => x.id === id);
+      if (!e) return;
+      editingEntryId = e.id;
+      formBristol = e.bristolType || 4;
+      formRating = Number(e.rating) || 4.0;
+      formFacilityRating = e.facilityRating != null ? Number(e.facilityRating) : 4.0;
+      formLiked = Boolean(e.isLiked);
+      formClean = Boolean(e.cleanWipe);
+      formFacility = e.facilityType || 'Home';
+      formShared = Boolean(e.shared);
+      formTags = Array.isArray(e.tags) ? [...e.tags] : [];
+      formCoords = e.coords || null;
+
+      document.getElementById('log-modal-title').textContent = 'Edit Field Entry';
+      document.getElementById('log-submit-btn').textContent = 'Save Changes';
+      document.getElementById('form-location').value = e.locationName || '';
+      document.getElementById('form-review').value = e.review || '';
+
+      renderBristolPicker();
+      renderFormStars();
+      renderFormFacilityStars();
       renderFormTags();
       renderFormFacility();
       updateFormLikeUI();
@@ -2221,11 +2458,38 @@
         return;
       }
 
+      if (editingEntryId) {
+        const existing = entries.find((x) => x.id === editingEntryId);
+        if (existing) {
+          existing.bristolType = formBristol;
+          existing.rating = formRating;
+          existing.facilityRating = formFacilityRating;
+          existing.isLiked = formLiked;
+          existing.cleanWipe = formClean;
+          existing.facilityType = formFacility;
+          existing.shared = formShared;
+          existing.tags = [...formTags];
+          existing.locationName = locationName;
+          existing.coords = formCoords;
+          existing.review = review;
+          persistData();
+          if (existing.shared) {
+            patchLogInSupabase(existing);
+          }
+          editingEntryId = null;
+          closeLogModal();
+          renderAll();
+          showToast('Entry updated');
+          return;
+        }
+      }
+
       const newEntry = {
         id: 'log_' + Date.now(),
         createdAt: new Date().toISOString(),
         bristolType: formBristol,
         rating: formRating,
+        facilityRating: formFacilityRating,
         isLiked: formLiked,
         cleanWipe: formClean,
         facilityType: formFacility,
@@ -2304,9 +2568,39 @@
       renderFormStars();
     }
 
-    function toggleFormLike() {
-      formLiked = !formLiked;
-      updateFormLikeUI();
+    function renderFormFacilityStars() {
+      const label = document.getElementById('form-facility-rating-label');
+      const container = document.getElementById('form-facility-star-picker');
+      if (!label || !container) return;
+      label.textContent = `${formFacilityRating.toFixed(1)} / 5.0`;
+      let out = '';
+      for (let i = 1; i <= 5; i++) {
+        const leftVal = i - 0.5;
+        let svg = '';
+        if (formFacilityRating >= i) {
+          svg = `<svg class="w-7 h-7 text-sage pointer-events-none" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+        } else if (formFacilityRating >= leftVal) {
+          svg = `<svg class="w-7 h-7 pointer-events-none" viewBox="0 0 24 24">
+            <defs><linearGradient id="fac-half-${i}"><stop offset="50%" stop-color="#7A9E7E"/><stop offset="50%" stop-color="#2E2A26"/></linearGradient></defs>
+            <path fill="url(#fac-half-${i})" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>`;
+        } else {
+          svg = `<svg class="w-7 h-7 text-[#2E2A26] pointer-events-none" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+        }
+        out += `
+          <div class="relative w-7 h-7">
+            ${svg}
+            <button type="button" onclick="setFormFacilityRating(${leftVal})" aria-label="Rate venue ${leftVal}" class="absolute inset-y-0 left-0 w-1/2 z-10"></button>
+            <button type="button" onclick="setFormFacilityRating(${i})" aria-label="Rate venue ${i}" class="absolute inset-y-0 right-0 w-1/2 z-10"></button>
+          </div>
+        `;
+      }
+      container.innerHTML = out;
+    }
+
+    function setFormFacilityRating(val) {
+      formFacilityRating = val;
+      renderFormFacilityStars();
     }
 
     function updateFormLikeUI() {
