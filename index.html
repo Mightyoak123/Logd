@@ -182,49 +182,78 @@
     <main class="flex-1 px-4 sm:px-5 pt-5">
 
       <!-- =====================================
-           VIEW 1: JOURNAL (FEED)
+           VIEW 1: JOURNAL FEED
            ===================================== -->
-      <section id="view-journal" class="animate-fade-slide space-y-5">
-        <!-- View Header + Filter Controls -->
-        <div class="space-y-3">
-          <div class="flex items-baseline justify-between border-b border-borderWarm pb-2.5">
-            <h1 class="font-serif text-lg font-semibold text-cream">Field Entries</h1>
-            <span id="journal-count" class="font-mono text-[11px] text-taupe">0 logs</span>
+      <section id="view-journal" class="animate-fade-slide space-y-4 pb-4">
+        <div class="flex items-baseline justify-between border-b border-borderWarm pb-2.5">
+          <div>
+            <h1 class="font-serif text-lg font-semibold text-cream">Journal</h1>
+            <p class="font-mono text-[11px] text-taupe mt-0.5">Your private ledger &amp; field critiques</p>
           </div>
-
-          <div class="flex items-center justify-between gap-2">
-            <!-- Filter Pills -->
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1">
-              <button onclick="setFilter('all')" data-filter="all" class="filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-elevated text-cream border border-terracotta/70">
-                All
-              </button>
-              <button onclick="setFilter('liked')" data-filter="liked" class="filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-surface text-taupe border border-borderWarm hover:text-cream">
-                Liked ♥
-              </button>
-              <button onclick="setFilter('ideal')" data-filter="ideal" class="filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-surface text-taupe border border-borderWarm hover:text-cream">
-                Type 3–4
-              </button>
-              <button onclick="setFilter('top')" data-filter="top" class="filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-surface text-taupe border border-borderWarm hover:text-cream">
-                4.0+ ★
-              </button>
-            </div>
-
-            <!-- Sort Select -->
-            <select id="sort-select" onchange="setSort(this.value)" class="bg-surface border border-borderWarm text-taupe hover:text-cream font-mono text-[11px] uppercase tracking-wider rounded px-2 py-1 focus:outline-none focus:border-terracotta transition shrink-0">
-              <option value="newest">Newest</option>
-              <option value="highest">Highest ★</option>
-            </select>
-          </div>
+          <span id="journal-count" class="font-mono text-[11px] text-taupe">0 logs</span>
         </div>
 
-        <!-- Entries List -->
-        <div id="journal-feed" class="space-y-4 pb-4">
+        <!-- Filter & Sort Bar -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+            <button onclick="setFilter('all')" data-filter="all" class="filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-elevated text-cream border border-terracotta/70">All</button>
+            <button onclick="setFilter('liked')" data-filter="liked" class="filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-surface text-taupe border border-borderWarm hover:text-cream">Liked</button>
+            <button onclick="setFilter('ideal')" data-filter="ideal" class="filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-surface text-taupe border border-borderWarm hover:text-cream">Ideal (3–4)</button>
+            <button onclick="setFilter('top')" data-filter="top" class="filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-surface text-taupe border border-borderWarm hover:text-cream">4★+</button>
+          </div>
+
+          <select onchange="setSort(this.value)" aria-label="Sort entries" class="bg-surface border border-borderWarm rounded px-2 py-1 font-mono text-[10.5px] uppercase tracking-wider text-taupe focus:outline-none focus:border-terracotta shrink-0">
+            <option value="newest">Newest</option>
+            <option value="highest">Highest</option>
+          </select>
+        </div>
+
+        <div id="journal-feed" class="space-y-4">
           <!-- Dynamically populated -->
         </div>
       </section>
 
       <!-- =====================================
-           VIEW 2: PLACES (VENUE CRITIC)
+           VIEW 2: FRIENDS FEED
+           ===================================== -->
+      <section id="view-friends" class="hidden animate-fade-slide space-y-5 pb-4">
+        <div class="space-y-3">
+          <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-2.5">
+            <div>
+              <h1 class="font-serif text-lg font-semibold text-cream">Friends Feed</h1>
+              <p class="font-mono text-[11px] text-taupe mt-0.5">Live dispatches from your porcelain circle</p>
+            </div>
+            <!-- Editable Profile Handle Pill -->
+            <button onclick="promptEditHandle()" class="inline-flex items-center gap-1.5 bg-surface hover:bg-elevated border border-borderWarm hover:border-terracotta/60 rounded-full px-3 py-1.5 transition shrink-0" title="Edit your username handle">
+              <span class="w-1.5 h-1.5 rounded-full bg-sage"></span>
+              <span id="friends-handle-label" class="font-mono text-[11px] text-cream">@you</span>
+              <svg class="w-3 h-3 text-taupe" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Facility Filter Pills -->
+          <div id="friends-filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Inline Handle Editor (Hidden by default) -->
+        <div id="handle-editor" class="hidden bg-surface border border-terracotta/40 rounded-lg p-3 flex items-center gap-2">
+          <span class="font-mono text-xs text-terracotta">@</span>
+          <input id="handle-input" type="text" maxlength="20" placeholder="your_handle" class="flex-1 bg-obsidian border border-borderWarm focus:border-terracotta rounded px-2.5 py-1.5 font-mono text-xs text-cream focus:outline-none" />
+          <button onclick="saveHandle()" class="bg-terracotta text-[#11100F] font-mono text-[10.5px] uppercase tracking-wider font-semibold px-3 py-1.5 rounded">Save</button>
+          <button onclick="closeHandleEditor()" class="font-mono text-[10.5px] uppercase tracking-wider text-taupe hover:text-cream px-1.5 py-1.5">Cancel</button>
+        </div>
+
+        <div id="friends-feed" class="space-y-4">
+          <!-- Dynamically populated -->
+        </div>
+      </section>
+
+      <!-- =====================================
+           VIEW 3: PLACES (VENUE CRITIC)
            ===================================== -->
       <section id="view-places" class="hidden animate-fade-slide space-y-5 pb-4">
         <div class="flex items-baseline justify-between border-b border-borderWarm pb-2.5">
@@ -233,6 +262,19 @@
             <p class="font-mono text-[11px] text-taupe mt-0.5">Aggregated scores by logged postcode &amp; facility</p>
           </div>
           <span id="places-count" class="font-mono text-[11px] text-taupe">0 venues</span>
+        </div>
+
+        <!-- Map Filter Pills -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button onclick="setMapFilter('all')" data-map-filter="all" class="map-filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider transition bg-elevated text-cream border border-terracotta/70">All Pins</button>
+            <button onclick="setMapFilter('mine')" data-map-filter="mine" class="map-filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider transition bg-surface text-taupe border border-borderWarm hover:text-cream">Mine</button>
+            <button onclick="setMapFilter('friends')" data-map-filter="friends" class="map-filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider transition bg-surface text-taupe border border-borderWarm hover:text-cream">Friends</button>
+          </div>
+          <div class="flex items-center gap-2.5 font-mono text-[9.5px] text-taupe">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-terracotta border border-cream inline-block"></span>You</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sage border border-cream inline-block"></span>Friends</span>
+          </div>
         </div>
 
         <!-- Interactive Dark Minimalist Map -->
@@ -333,21 +375,21 @@
 
     </main>
 
-    <!-- FLOATING '+' QUICK LOG BUTTON -->
-    <button onclick="openLogModal()" aria-label="Log new entry" class="fixed bottom-20 right-5 sm:right-[calc(50%-16.5rem)] z-30 w-13 h-13 p-3.5 rounded-full bg-terracotta hover:bg-[#ea854a] active:scale-95 transition text-[#11100F] shadow-xl shadow-black/60 ring-2 ring-obsidian flex items-center justify-center">
-      <svg class="w-6 h-6 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-      </svg>
-    </button>
-
-    <!-- BOTTOM NAVIGATION (3 Views) -->
+    <!-- BOTTOM NAVIGATION (4 Views) -->
     <nav class="fixed bottom-0 left-0 right-0 z-30 bg-surface/95 backdrop-blur-md border-t border-borderWarm">
-      <div class="max-w-xl mx-auto grid grid-cols-3 h-16">
+      <div class="max-w-xl mx-auto grid grid-cols-4 h-16">
         <button id="nav-journal" onclick="switchTab('journal')" class="flex flex-col items-center justify-center gap-1 transition text-terracotta">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
           </svg>
           <span class="font-mono text-[10px] uppercase tracking-wider font-medium">Journal</span>
+        </button>
+
+        <button id="nav-friends" onclick="switchTab('friends')" class="flex flex-col items-center justify-center gap-1 transition text-taupe hover:text-cream">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+          </svg>
+          <span class="font-mono text-[10px] uppercase tracking-wider font-medium">Friends</span>
         </button>
 
         <button id="nav-places" onclick="switchTab('places')" class="flex flex-col items-center justify-center gap-1 transition text-taupe hover:text-cream">
@@ -449,22 +491,43 @@
           </div>
         </div>
 
-        <!-- 4. Location + GPS -->
+        <!-- 4. Facility Type Picker -->
         <div>
-          <label for="form-location" class="block font-mono text-[10.5px] uppercase tracking-widest text-taupe mb-1.5">Venue / Location</label>
+          <label class="block font-mono text-[10.5px] uppercase tracking-widest text-taupe mb-2">Facility Type</label>
+          <div id="form-facility-picker" class="flex flex-wrap gap-1.5">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- 5. Venue / Business Name + GPS Nearby Lookup -->
+        <div>
+          <label for="form-location" class="block font-mono text-[10.5px] uppercase tracking-widest text-taupe mb-1.5">Venue / Business Name</label>
           <div class="flex gap-2">
-            <input id="form-location" type="text" placeholder="e.g. Home, Bendigo CBD..." class="flex-1 bg-obsidian border border-borderWarm focus:border-terracotta rounded px-3 py-2 text-sm text-cream placeholder:text-taupe/50 focus:outline-none transition" required />
-            <button type="button" onclick="useGPS()" class="shrink-0 inline-flex items-center gap-1.5 bg-elevated hover:bg-[#2f2b27] border border-borderWarm text-cream font-mono text-[11px] uppercase tracking-wider px-3 py-2 rounded transition active:scale-95">
+            <input id="form-location" type="text" placeholder="e.g. Rifle Brigade Hotel, Home..." class="flex-1 bg-obsidian border border-borderWarm focus:border-terracotta rounded px-3 py-2 text-sm text-cream placeholder:text-taupe/50 focus:outline-none transition" required />
+            <button type="button" onclick="findNearbyVenues()" class="shrink-0 inline-flex items-center gap-1.5 bg-elevated hover:bg-[#2f2b27] border border-borderWarm text-cream font-mono text-[11px] uppercase tracking-wider px-3 py-2 rounded transition active:scale-95">
               <svg class="w-3.5 h-3.5 text-terracotta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v3m0 14v3m10-10h-3M5 12H2m14 0a4 4 0 11-8 0 4 4 0 018 0z" />
               </svg>
-              Use GPS
+              Find Nearby
             </button>
           </div>
           <p id="form-gps-status" class="font-mono text-[10.5px] text-taupe mt-1 hidden"></p>
+          <!-- Clickable Nearby Venue Chips from OpenStreetMap Overpass API -->
+          <div id="nearby-venues-chips" class="flex flex-wrap gap-1.5 mt-2 hidden"></div>
         </div>
 
-        <!-- 5. Deadpan Review Textarea -->
+        <!-- 6. Visibility Toggle: Share to Friends Feed -->
+        <div class="bg-obsidian/60 border border-borderWarm rounded-lg px-3.5 py-2.5 flex items-center justify-between">
+          <div>
+            <span class="font-mono text-[10.5px] uppercase tracking-wider text-cream font-medium">Share to Friends Feed</span>
+            <span class="block font-serif italic text-[11px] text-taupe">Off by default for Home entries</span>
+          </div>
+          <button type="button" id="form-share-btn" onclick="toggleFormShare()" class="px-3 py-1.5 rounded border font-mono text-[10.5px] uppercase tracking-wider transition active:scale-95 bg-surface border-borderWarm text-taupe">
+            Private
+          </button>
+        </div>
+
+        <!-- 7. Deadpan Review Textarea -->
         <div>
           <label for="form-review" class="block font-mono text-[10.5px] uppercase tracking-widest text-taupe mb-1.5">Critic's Notes</label>
           <textarea id="form-review" rows="3" placeholder="Critique the pacing, atmosphere, and finale..." class="w-full bg-obsidian border border-borderWarm focus:border-terracotta rounded p-3 font-serif text-sm text-cream placeholder:text-taupe/50 focus:outline-none transition resize-none"></textarea>
@@ -522,9 +585,30 @@
 
   <script>
     // =========================================================
+    // 0. SUPABASE CLOUD SYNC CONFIG (Plug in when ready!)
+    // =========================================================
+    // Leave these empty to run in local-first mode with sample friend logs.
+    // When you create your free Supabase project, paste your keys below:
+    const SUPABASE_URL = '';      // e.g. 'https://your-project.supabase.co'
+    const SUPABASE_ANON_KEY = ''; // e.g. 'eyJhbGciOiJIUzI1NiIsInR5cCI6...'
+    const isSupabaseEnabled = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+
+    // =========================================================
     // 1. CONSTANTS, BRISTOL METADATA & GEOMETRIC SVG ICONS
     // =========================================================
     const STORAGE_KEY = 'logd_journal_v2';
+    const HANDLE_STORAGE_KEY = 'logd_user_handle_v1';
+    const FRIEND_LIKES_KEY = 'logd_friend_likes_v1';
+
+    const FACILITY_TYPES = [
+      'Home',
+      'Work',
+      'Pub / Bar',
+      'Cafe / Restaurant',
+      'Public Restroom',
+      'Shopping Centre',
+      'Servo / Roadtrip',
+    ];
 
     const AVAILABLE_TAGS = [
       '#morning',
@@ -609,6 +693,8 @@
         rating: 4.5,
         isLiked: true,
         cleanWipe: true,
+        shared: false,
+        facilityType: 'Home',
         tags: ['#morning', '#post-coffee', '#no-phone'],
         locationName: 'Home',
         coords: '-36.7167, 144.2500',
@@ -621,8 +707,10 @@
         rating: 3.5,
         isLiked: false,
         cleanWipe: false,
+        shared: true,
+        facilityType: 'Work',
         tags: ['#work-hours'],
-        locationName: 'Bendigo CBD',
+        locationName: 'Bendigo CBD Office',
         coords: '-36.7570, 144.2794',
         review: 'Solid mid-week drama. Docked half a star for overly bright overhead fluorescents and a suspiciously loud hand dryer next door.',
       },
@@ -633,8 +721,10 @@
         rating: 4.0,
         isLiked: true,
         cleanWipe: true,
+        shared: true,
+        facilityType: 'Public Restroom',
         tags: ['#morning'],
-        locationName: 'Eaglehawk, VIC',
+        locationName: 'Canterbury Park Rotunda',
         coords: '-36.7172, 144.2512',
         review: 'An unpretentious local classic. Quiet ambience, dignified exit. Would happily return for a matinée.',
       },
@@ -645,9 +735,11 @@
         rating: 1.5,
         isLiked: false,
         cleanWipe: false,
+        shared: true,
+        facilityType: 'Shopping Centre',
         tags: ['#spicy', '#public-throne'],
-        locationName: 'Melbourne CBD',
-        coords: '-37.8136, 144.9631',
+        locationName: 'Bendigo Marketplace',
+        coords: '-36.7634, 144.2816',
         review: 'Chaotic, humid, and deeply compromised by a late-night chilli oil decision. Zero rewatch value.',
       },
       {
@@ -657,6 +749,8 @@
         rating: 5.0,
         isLiked: true,
         cleanWipe: true,
+        shared: false,
+        facilityType: 'Home',
         tags: ['#morning', '#no-phone'],
         locationName: 'Home',
         coords: '-36.7167, 144.2500',
@@ -664,19 +758,76 @@
       },
     ];
 
+    const SAMPLE_FRIEND_ENTRIES = [
+      {
+        id: 'friend_1',
+        username: 'dazza_b',
+        createdAt: new Date(Date.now() - 1000 * 60 * 48).toISOString(),
+        bristolType: 4,
+        rating: 4.5,
+        cleanWipe: true,
+        facilityType: 'Pub / Bar',
+        locationName: 'The Rifle Brigade Hotel',
+        coords: '-36.7599, 144.2747',
+        review: 'Immaculate heritage tiling, surprisingly forgiving lighting, and zero lock wobble. A cornerstone of Bendigo cinema.',
+      },
+      {
+        id: 'friend_2',
+        username: 'sienna_m',
+        createdAt: new Date(Date.now() - 1000 * 60 * 60 * 6).toISOString(),
+        bristolType: 3,
+        rating: 4.0,
+        cleanWipe: true,
+        facilityType: 'Cafe / Restaurant',
+        locationName: 'Hustler Coffee Eaglehawk',
+        coords: '-36.7161, 144.2503',
+        review: 'Warm ambient playlist effectively masked any third-act pacing issues. Soap smelled like cedarwood. 4 stars.',
+      },
+      {
+        id: 'friend_3',
+        username: 'mick_o',
+        createdAt: new Date(Date.now() - 1000 * 60 * 60 * 18).toISOString(),
+        bristolType: 5,
+        rating: 2.0,
+        cleanWipe: false,
+        facilityType: 'Servo / Roadtrip',
+        locationName: 'Ampol High Street',
+        coords: '-36.7689, 144.2654',
+        review: 'Gritty found-footage thriller. Had to ask for the plastic spoon key behind the counter—immediately took me out of the film.',
+      },
+      {
+        id: 'friend_4',
+        username: 'tash_k',
+        createdAt: new Date(Date.now() - 1000 * 60 * 60 * 31).toISOString(),
+        bristolType: 4,
+        rating: 3.5,
+        cleanWipe: true,
+        facilityType: 'Public Restroom',
+        locationName: 'Lake Neangar Reserve',
+        coords: '-36.7115, 144.2546',
+        review: 'Brisk, breezy, and unexpectedly serene. Docked half a star for a persistent seagull judging me from the eaves.',
+      },
+    ];
+
     // =========================================================
     // 2. STATE
     // =========================================================
     let entries = [];
+    let friendLikes = {};
+    let userHandle = 'you';
     let activeTab = 'journal';
     let currentFilter = 'all';
     let currentSort = 'newest';
+    let friendsFacilityFilter = 'All';
+    let mapFilter = 'all';
 
     // Form state
     let formBristol = 4;
     let formRating = 4.0;
     let formLiked = false;
     let formClean = false;
+    let formFacility = 'Home';
+    let formShared = false;
     let formTags = [];
     let formCoords = null;
 
@@ -697,6 +848,18 @@
       } catch (e) {
         entries = [...SEED_ENTRIES];
       }
+      try {
+        const savedHandle = localStorage.getItem(HANDLE_STORAGE_KEY);
+        if (savedHandle) userHandle = savedHandle;
+        const savedLikes = localStorage.getItem(FRIEND_LIKES_KEY);
+        if (savedLikes) friendLikes = JSON.parse(savedLikes);
+      } catch (e) {}
+    }
+
+    function persistFriendLikes() {
+      try {
+        localStorage.setItem(FRIEND_LIKES_KEY, JSON.stringify(friendLikes));
+      } catch (e) {}
     }
 
     function persistData() {
@@ -773,9 +936,10 @@
     // =========================================================
     function switchTab(tab) {
       activeTab = tab;
-      ['journal', 'places', 'stats'].forEach((name) => {
+      ['journal', 'friends', 'places', 'stats'].forEach((name) => {
         const view = document.getElementById(`view-${name}`);
         const nav = document.getElementById(`nav-${name}`);
+        if (!view || !nav) return;
         if (name === tab) {
           view.classList.remove('hidden');
           nav.classList.add('text-terracotta');
@@ -907,6 +1071,7 @@
                       </svg>
                     </button>
 
+                    ${entry.facilityType ? `<span class="font-mono text-[9.5px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-elevated text-cream/85 border border-borderWarm">${escapeHTML(entry.facilityType)}</span>` : ''}
                     ${entry.cleanWipe ? `<span class="font-mono text-[9.5px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-sageDark text-sage border border-sage/30">Clean Wipe</span>` : ''}
                   </div>
 
@@ -930,78 +1095,134 @@
     }
 
     // =========================================================
-    // 6. RENDER: PLACES (VENUE CRITIC)
+    // 5B. RENDER: FRIENDS FEED
     // =========================================================
-    function renderPlaces() {
-      const grid = document.getElementById('places-grid');
-      const countEl = document.getElementById('places-count');
+    function setFriendsFilter(fac) {
+      friendsFacilityFilter = fac;
+      renderFriends();
+    }
 
-      const map = {};
-      entries.forEach((e) => {
-        const key = e.locationName.trim();
-        if (!map[key]) {
-          map[key] = {
-            name: key,
-            totalRating: 0,
-            visits: 0,
-            cleanWipes: 0,
-            bestBristolDist: 99,
-            bestBristol: e.bristolType,
-            coords: e.coords,
-          };
-        }
-        map[key].totalRating += e.rating;
-        map[key].visits += 1;
-        if (e.cleanWipe) map[key].cleanWipes += 1;
-        // Closest to Type 4 is considered "best"
-        const dist = Math.abs(e.bristolType - 4);
-        if (dist < map[key].bestBristolDist) {
-          map[key].bestBristolDist = dist;
-          map[key].bestBristol = e.bristolType;
-        }
-        if (!map[key].coords && e.coords) map[key].coords = e.coords;
-      });
+    function toggleFriendLike(id) {
+      friendLikes[id] = !friendLikes[id];
+      persistFriendLikes();
+      renderFriends();
+    }
 
-      const venues = Object.values(map)
-        .map((v) => ({ ...v, avg: v.totalRating / v.visits }))
-        .sort((a, b) => b.avg - a.avg || b.visits - a.visits);
+    function promptEditHandle() {
+      const editor = document.getElementById('handle-editor');
+      const input = document.getElementById('handle-input');
+      input.value = userHandle;
+      editor.classList.remove('hidden');
+      input.focus();
+    }
 
-      countEl.textContent = `${venues.length} ${venues.length === 1 ? 'venue' : 'venues'}`;
+    function closeHandleEditor() {
+      document.getElementById('handle-editor').classList.add('hidden');
+    }
 
-      if (venues.length === 0) {
-        grid.innerHTML = `<div class="bg-surface border border-borderWarm border-dashed rounded-lg p-8 text-center font-serif italic text-taupe text-sm">No venues logged yet.</div>`;
-        return;
-      }
+    function saveHandle() {
+      const cleaned = document.getElementById('handle-input').value.trim().replace(/^@+/, '').replace(/\s+/g, '_');
+      if (!cleaned) return;
+      userHandle = cleaned.slice(0, 20);
+      try {
+        localStorage.setItem(HANDLE_STORAGE_KEY, userHandle);
+      } catch (e) {}
+      closeHandleEditor();
+      renderFriends();
+      showToast(`Handle set to @${userHandle}`);
+    }
 
-      grid.innerHTML = venues
-        .map((v, idx) => {
-          const bMeta = BRISTOL_META[v.bestBristol] || BRISTOL_META[4];
-          return `
-            <div class="bg-surface border border-borderWarm rounded-lg p-4 flex items-center justify-between gap-3">
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2">
-                  <span class="font-mono text-[11px] text-taupe/70">0${idx + 1}</span>
-                  <h3 class="font-serif font-bold text-base text-cream truncate">${escapeHTML(v.name)}</h3>
-                </div>
-                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 font-mono text-[10.5px] text-taupe">
-                  <span>${v.visits} ${v.visits === 1 ? 'visit' : 'visits'}</span>
-                  <span class="text-borderWarm">•</span>
-                  <span>Best: <strong class="font-semibold" style="color:${bMeta.accent}">Type ${v.bestBristol}</strong></span>
-                  ${v.cleanWipes > 0 ? `<span class="text-borderWarm">•</span><span class="text-sage">${v.cleanWipes} clean</span>` : ''}
-                </div>
-                ${v.coords ? `<div class="font-mono text-[9.5px] text-taupe/55 mt-1">GPS ${escapeHTML(v.coords)}</div>` : ''}
-              </div>
+    function getCombinedFriendsFeed() {
+      const myShared = entries
+        .filter((e) => e.shared)
+        .map((e) => ({
+          ...e,
+          username: userHandle,
+          isMe: true,
+        }));
+      const others = SAMPLE_FRIEND_ENTRIES.map((e) => ({ ...e, isMe: false }));
+      return [...myShared, ...others].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    }
 
-              <div class="text-right shrink-0 pl-3 border-l border-borderWarm">
-                <div class="font-serif font-bold text-2xl text-terracotta leading-none">${v.avg.toFixed(1)}</div>
-                <div class="font-mono text-[9px] uppercase tracking-widest text-taupe mt-1">Avg ★</div>
-              </div>
-            </div>
-          `;
+    function renderFriends() {
+      const handleLabel = document.getElementById('friends-handle-label');
+      if (handleLabel) handleLabel.textContent = `@${userHandle}`;
+
+      const filterBar = document.getElementById('friends-filter-bar');
+      const filters = ['All', ...FACILITY_TYPES];
+      filterBar.innerHTML = filters
+        .map((f) => {
+          const active = friendsFacilityFilter === f;
+          return `<button onclick="setFriendsFilter('${f}')" class="px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition ${active ? 'bg-elevated text-cream border border-terracotta/70' : 'bg-surface text-taupe border border-borderWarm hover:text-cream'}">${escapeHTML(f)}</button>`;
         })
         .join('');
 
-      // Render or update interactive Leaflet map
+      let list = getCombinedFriendsFeed();
+      if (friendsFacilityFilter !== 'All') {
+        list = list.filter((item) => item.facilityType === friendsFacilityFilter);
+      }
+
+      const feed = document.getElementById('friends-feed');
+      if (list.length === 0) {
+        feed.innerHTML = `<div class="bg-surface border border-borderWarm border-dashed rounded-lg p-10 text-center font-serif italic text-taupe text-sm">No friend dispatches for ${escapeHTML(friendsFacilityFilter)} yet.</div>`;
+        return;
+      }
+
+      feed.innerHTML = list
+        .map((item) => {
+          const meta = BRISTOL_META[item.bristolType] || BRISTOL_META[4];
+          const liked = Boolean(friendLikes[item.id]);
+          return `
+            <article class="bg-surface border border-borderWarm rounded-lg p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <div class="w-7 h-7 rounded-full border flex items-center justify-center font-mono text-[11px] font-bold uppercase shrink-0 ${item.isMe ? 'bg-terracotta/15 border-terracotta/50 text-terracotta' : 'bg-sageDark border-sage/40 text-sage'}">
+                    ${escapeHTML((item.username || 'u')[0])}
+                  </div>
+                  <div class="min-w-0 leading-tight">
+                    <span class="font-mono text-xs font-semibold text-cream">@${escapeHTML(item.username)}</span>
+                    ${item.isMe ? `<span class="font-mono text-[9px] uppercase tracking-wider text-terracotta ml-1.5">You</span>` : ''}
+                    <div class="font-mono text-[10px] text-taupe truncate">${escapeHTML(item.locationName)}</div>
+                  </div>
+                </div>
+                <span class="font-mono text-[9.5px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded border shrink-0" style="background:${meta.tint}; border-color:${meta.accent}55; color:${meta.accent};">Type ${item.bristolType}</span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="flex items-center gap-0.5">${renderStarsSVG(item.rating, 'w-3.5 h-3.5', 'fr-' + item.id)}</div>
+                ${item.facilityType ? `<span class="font-mono text-[9.5px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-elevated text-cream/85 border border-borderWarm">${escapeHTML(item.facilityType)}</span>` : ''}
+                ${item.cleanWipe ? `<span class="font-mono text-[9.5px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-sageDark text-sage border border-sage/30">Clean Wipe</span>` : ''}
+              </div>
+
+              ${item.review ? `<p class="font-serif italic text-[13.5px] leading-relaxed text-cream/90">&ldquo;${escapeHTML(item.review)}&rdquo;</p>` : ''}
+
+              <div class="pt-2 border-t border-borderWarm/80 flex items-center justify-between">
+                <button onclick="toggleFriendLike('${item.id}')" class="inline-flex items-center gap-1.5 font-mono text-[10.5px] transition active:scale-95 ${liked ? 'text-sage' : 'text-taupe hover:text-sage'}">
+                  <svg class="w-3.5 h-3.5" fill="${liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+                  </svg>
+                  ${liked ? 'Liked' : 'Like'}
+                </button>
+                <span class="font-mono text-[10px] text-taupe">${formatRelativeDate(item.createdAt)}</span>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    // =========================================================
+    // 6. RENDER: PLACES (VENUE CRITIC)
+    // =========================================================
+    function setMapFilter(f) {
+      mapFilter = f;
+      document.querySelectorAll('.map-filter-pill').forEach((btn) => {
+        if (btn.dataset.mapFilter === f) {
+          btn.className = 'map-filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider transition bg-elevated text-cream border border-terracotta/70';
+        } else {
+          btn.className = 'map-filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider transition bg-surface text-taupe border border-borderWarm hover:text-cream';
+        }
+      });
       renderPlacesMap();
     }
 
@@ -1034,7 +1255,14 @@
       placesMarkersLayer.clearLayers();
       const bounds = [];
 
-      entries.forEach((e) => {
+      const myPins = entries.map((e) => ({ ...e, isFriend: false }));
+      const friendPins = SAMPLE_FRIEND_ENTRIES.map((e) => ({ ...e, isFriend: true }));
+      let pins = [];
+      if (mapFilter === 'all') pins = [...myPins, ...friendPins];
+      if (mapFilter === 'mine') pins = myPins;
+      if (mapFilter === 'friends') pins = friendPins;
+
+      pins.forEach((e) => {
         const latlng = parseCoords(e.coords);
         if (!latlng) return;
         bounds.push(latlng);
@@ -1044,8 +1272,8 @@
           : 'No notes recorded.';
 
         const marker = L.circleMarker(latlng, {
-          radius: 7.5,
-          fillColor: '#E07A3F',
+          radius: e.isFriend ? 7 : 7.5,
+          fillColor: e.isFriend ? '#7A9E7E' : '#E07A3F',
           color: '#F2EFE9',
           weight: 2,
           opacity: 1,
@@ -1053,10 +1281,11 @@
         });
 
         marker.bindPopup(`
-          <div style="min-width:170px; padding:2px 0;">
-            <div style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:14px; color:#F2EFE9; margin-bottom:4px;">${escapeHTML(e.locationName)}</div>
-            <div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:${meta.accent}; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:5px;">
-              Type ${e.bristolType} &bull; <span style="color:#E07A3F;">${e.rating.toFixed(1)} ★</span>
+          <div style="min-width:180px; padding:2px 0;">
+            ${e.isFriend ? `<div style="font-family:'JetBrains Mono',monospace; font-size:9.5px; color:#7A9E7E; margin-bottom:2px;">@${escapeHTML(e.username)}</div>` : ''}
+            <div style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:14px; color:#F2EFE9; margin-bottom:3px;">${escapeHTML(e.locationName)}</div>
+            <div style="font-family:'JetBrains Mono',monospace; font-size:9.5px; color:#9A938A; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:4px;">
+              ${escapeHTML(e.facilityType || 'Venue')} &bull; <span style="color:${meta.accent};">Type ${e.bristolType}</span> &bull; <span style="color:#E07A3F;">${e.rating.toFixed(1)} ★</span>
             </div>
             <div style="font-family:'Playfair Display',Georgia,serif; font-style:italic; font-size:12px; color:rgba(242,239,233,0.88); line-height:1.4;">&ldquo;${excerpt}&rdquo;</div>
           </div>
@@ -1296,7 +1525,7 @@
       // Venue & date
       ctx.fillStyle = '#9A938A';
       ctx.font = '500 22px "JetBrains Mono", monospace';
-      ctx.fillText(`📍 ${e.locationName}`, 96, H - 80);
+      ctx.fillText(`📍 ${e.locationName}${e.facilityType ? ' · ' + e.facilityType : ''}`, 96, H - 80);
       ctx.textAlign = 'right';
       ctx.fillText(dateStr, W - 96, H - 80);
 
@@ -1396,6 +1625,7 @@
 
     function renderAll() {
       renderJournal();
+      if (activeTab === 'friends') renderFriends();
       if (activeTab === 'places') renderPlaces();
       if (activeTab === 'stats') renderStats();
     }
@@ -1408,6 +1638,8 @@
       formRating = 4.0;
       formLiked = false;
       formClean = false;
+      formFacility = 'Home';
+      formShared = false;
       formTags = [];
       formCoords = null;
 
@@ -1420,19 +1652,182 @@
       statusEl.classList.add('hidden');
       statusEl.textContent = '';
 
+      const chipsEl = document.getElementById('nearby-venues-chips');
+      chipsEl.classList.add('hidden');
+      chipsEl.innerHTML = '';
+
       renderBristolPicker();
       renderFormStars();
       renderFormTags();
+      renderFormFacility();
       updateFormLikeUI();
       updateFormCleanUI();
+      updateFormShareUI();
 
       document.getElementById('log-modal').classList.remove('hidden');
       document.body.classList.add('overflow-hidden');
     }
+    function renderFormFacility() {
+      const container = document.getElementById('form-facility-picker');
+      container.innerHTML = FACILITY_TYPES.map((fac) => {
+        const selected = formFacility === fac;
+        return `
+          <button type="button" onclick="selectFormFacility('${fac}')" class="px-2.5 py-1 rounded font-mono text-[10.5px] border transition active:scale-95 ${selected ? 'bg-terracotta/15 border-terracotta/70 text-terracotta' : 'bg-obsidian border-borderWarm text-taupe hover:text-cream'}">
+            ${escapeHTML(fac)}
+          </button>
+        `;
+      }).join('');
+    }
 
-    function closeLogModal() {
-      document.getElementById('log-modal').classList.add('hidden');
-      document.body.classList.remove('overflow-hidden');
+    function selectFormFacility(fac) {
+      formFacility = fac;
+      // Default Share to Friends Feed: off for Home, on for non-Home venues
+      formShared = fac !== 'Home';
+      renderFormFacility();
+      updateFormShareUI();
+    }
+
+    function toggleFormShare() {
+      formShared = !formShared;
+      updateFormShareUI();
+    }
+
+    function updateFormShareUI() {
+      const btn = document.getElementById('form-share-btn');
+      if (formShared) {
+        btn.textContent = 'Public ✓';
+        btn.className = 'px-3 py-1.5 rounded border font-mono text-[10.5px] uppercase tracking-wider transition active:scale-95 bg-sageDark border-sage/50 text-sage';
+      } else {
+        btn.textContent = 'Private';
+        btn.className = 'px-3 py-1.5 rounded border font-mono text-[10.5px] uppercase tracking-wider transition active:scale-95 bg-surface border-borderWarm text-taupe';
+      }
+    }
+
+    function inferFacilityFromOSM(tags) {
+      if (!tags) return 'Public Restroom';
+      if (tags.amenity === 'toilets') return 'Public Restroom';
+      if (tags.amenity === 'pub' || tags.amenity === 'bar') return 'Pub / Bar';
+      if (tags.amenity === 'cafe' || tags.amenity === 'restaurant' || tags.amenity === 'fast_food') return 'Cafe / Restaurant';
+      if (tags.amenity === 'fuel') return 'Servo / Roadtrip';
+      if (tags.shop === 'mall' || tags.shop === 'supermarket') return 'Shopping Centre';
+      return 'Public Restroom';
+    }
+
+    function selectNearbyChip(name, facType, lat, lon) {
+      document.getElementById('form-location').value = name;
+      formCoords = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+      selectFormFacility(facType);
+      showToast(`Tagged ${name}`);
+    }
+
+    async function fetchOverpassNearby(lat, lon) {
+      const chipsEl = document.getElementById('nearby-venues-chips');
+      const status = document.getElementById('form-gps-status');
+      const query = `[out:json][timeout:6];(node["amenity"~"toilets|pub|bar|cafe|restaurant|fuel"](around:250,${lat},${lon});node["shop"~"mall|supermarket"](around:250,${lat},${lon}););out body 10;`;
+      try {
+        const res = await fetch('https://overpass-api.de/api/interpreter', {
+          method: 'POST',
+          body: 'data=' + encodeURIComponent(query),
+        });
+        if (!res.ok) throw new Error('Overpass unavailable');
+        const data = await res.json();
+        const items = (data.elements || [])
+          .filter((el) => el.tags && (el.tags.name || el.tags.amenity === 'toilets'))
+          .slice(0, 8)
+          .map((el) => {
+            const fac = inferFacilityFromOSM(el.tags);
+            const label = el.tags.name || 'Public Restroom';
+            return { label, fac, lat: el.lat, lon: el.lon };
+          });
+
+        if (items.length === 0) {
+          status.textContent = `Pinned ${lat.toFixed(4)}, ${lon.toFixed(4)} — no named venues within 250m`;
+          return;
+        }
+
+        chipsEl.classList.remove('hidden');
+        chipsEl.innerHTML = items
+          .map((it) => {
+            const safeLabel = it.label.replace(/'/g, "\\'");
+            return `<button type="button" onclick="selectNearbyChip('${safeLabel}', '${it.fac}', ${it.lat}, ${it.lon})" class="px-2 py-1 rounded bg-elevated hover:bg-[#2f2b27] border border-borderWarm text-[10.5px] font-mono text-cream transition active:scale-95">
+              ${escapeHTML(it.label)} <span class="text-terracotta/80">· ${escapeHTML(it.fac)}</span>
+            </button>`;
+          })
+          .join('');
+        status.textContent = `Found ${items.length} nearby spots via OpenStreetMap`;
+        status.className = 'font-mono text-[10.5px] text-sage mt-1';
+      } catch (err) {
+        status.textContent = `Pinned ${lat.toFixed(4)}, ${lon.toFixed(4)} (tap to type venue manually)`;
+        status.className = 'font-mono text-[10.5px] text-taupe mt-1';
+      }
+    }
+
+    function findNearbyVenues() {
+      const status = document.getElementById('form-gps-status');
+      const input = document.getElementById('form-location');
+      status.classList.remove('hidden');
+      status.textContent = 'Acquiring GPS & scanning nearby venues...';
+      status.className = 'font-mono text-[10.5px] text-taupe mt-1';
+
+      const useFallback = () => {
+        const lat = -36.7167;
+        const lon = 144.2500;
+        formCoords = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+        if (!input.value.trim()) input.value = 'Eaglehawk, VIC';
+        status.textContent = 'Using Eaglehawk, VIC — searching nearby...';
+        status.className = 'font-mono text-[10.5px] text-terracotta mt-1';
+        fetchOverpassNearby(lat, lon);
+      };
+
+      if (!navigator.geolocation) {
+        useFallback();
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          formCoords = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+          status.textContent = `Pinned: ${formCoords} — scanning OpenStreetMap...`;
+          fetchOverpassNearby(lat, lon);
+        },
+        useFallback,
+        { timeout: 5000 }
+      );
+    }
+
+    function saveEntry() {
+      const locationName = document.getElementById('form-location').value.trim();
+      const review = document.getElementById('form-review').value.trim();
+
+      if (!locationName) {
+        const input = document.getElementById('form-location');
+        input.focus();
+        input.classList.add('border-terracotta');
+        return;
+      }
+
+      const newEntry = {
+        id: 'log_' + Date.now(),
+        createdAt: new Date().toISOString(),
+        bristolType: formBristol,
+        rating: formRating,
+        isLiked: formLiked,
+        cleanWipe: formClean,
+        facilityType: formFacility,
+        shared: formShared,
+        tags: [...formTags],
+        locationName,
+        coords: formCoords,
+        review,
+      };
+
+      entries.unshift(newEntry);
+      persistData();
+      closeLogModal();
+      switchTab(formShared ? 'friends' : 'journal');
+      showToast(formShared ? 'Published to Friends Feed' : 'Published to Journal');
     }
 
     function renderBristolPicker() {
