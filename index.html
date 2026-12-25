@@ -653,7 +653,7 @@
     // 0. SUPABASE CLOUD SYNC CONFIG (LIVE!)
     // =========================================================
     const SUPABASE_URL = 'https://lioqbrsucerrrifwjgie.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_hwn7ayhrxlls9hzoviEgYQ_yBd37Ub1';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxpb3FicnN1Y2VycnJpZndqZ2llIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgxNzk5OTYsImV4cCI6MjExMzc1NTk5Nn0.wIfWousyWJSyY7buTX2YIAoXLyMWqsHJ3gJ4tzICYKM';
     const isSupabaseEnabled = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
     let remoteFriendEntries = [];
 
@@ -665,6 +665,7 @@
           {
             headers: {
               apikey: SUPABASE_ANON_KEY,
+              Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
             },
           }
         );
@@ -701,6 +702,7 @@
           headers: {
             'Content-Type': 'application/json',
             apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
             Prefer: 'return=minimal',
           },
           body: JSON.stringify({
