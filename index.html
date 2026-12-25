@@ -650,13 +650,80 @@
 
   <script>
     // =========================================================
-    // 0. SUPABASE CLOUD SYNC CONFIG (Plug in when ready!)
+    // 0. SUPABASE CLOUD SYNC CONFIG (LIVE!)
     // =========================================================
-    // Leave these empty to run in local-first mode with sample friend logs.
-    // When you create your free Supabase project, paste your keys below:
-    const SUPABASE_URL = '';      // e.g. 'https://your-project.supabase.co'
-    const SUPABASE_ANON_KEY = ''; // e.g. 'eyJhbGciOiJIUzI1NiIsInR5cCI6...'
+    const SUPABASE_URL = 'https://lioqbrsucerrrifwjgie.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_hwn7ayhrxlls9hzoviEgYQ_yBd37Ub1';
     const isSupabaseEnabled = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+    let remoteFriendEntries = [];
+
+    async function fetchRemoteLogs() {
+      if (!isSupabaseEnabled) return;
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/logs?select=*&order=created_at.desc&limit=50`,
+          {
+            headers: {
+              apikey: SUPABASE_ANON_KEY,
+              Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+            },
+          }
+        );
+        if (!res.ok) return;
+        const rows = await res.json();
+        if (Array.isArray(rows)) {
+          remoteFriendEntries = rows.map((r) => ({
+            id: r.id,
+            username: r.username || 'anonymous',
+            createdAt: r.created_at || new Date().toISOString(),
+            bristolType: r.bristol_type || 4,
+            rating: Number(r.rating) || 4.0,
+            cleanWipe: Boolean(r.clean_wipe),
+            facilityType: r.facility_type || 'Public Restroom',
+            locationName: r.location_name || 'Unknown Venue',
+            coords: r.coords || null,
+            review: r.review || '',
+            tags: Array.isArray(r.tags) ? r.tags : [],
+            isMine: r.username === userHandle,
+          }));
+          if (activeTab === 'friends') renderFriends();
+          if (activeTab === 'places') renderPlaces();
+        }
+      } catch (err) {
+        console.warn('Supabase fetch skipped:', err);
+      }
+    }
+
+    async function pushLogToSupabase(entry) {
+      if (!isSupabaseEnabled || !entry.shared) return;
+      try {
+        await fetch(`${SUPABASE_URL}/rest/v1/logs`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+            Prefer: 'return=minimal',
+          },
+          body: JSON.stringify({
+            id: entry.id,
+            created_at: entry.createdAt,
+            username: userHandle,
+            bristol_type: entry.bristolType,
+            rating: entry.rating,
+            clean_wipe: entry.cleanWipe,
+            facility_type: entry.facilityType,
+            location_name: entry.locationName,
+            coords: entry.coords,
+            review: entry.review,
+            tags: entry.tags || [],
+          }),
+        });
+        fetchRemoteLogs();
+      } catch (err) {
+        console.warn('Supabase push skipped:', err);
+      }
+    }
 
     // =========================================================
     // 1. CONSTANTS, BRISTOL METADATA & GEOMETRIC SVG ICONS
@@ -1149,9 +1216,15 @@
       const myShared = entries
         .filter((e) => e.shared)
         .map((e) => ({ ...e, username: userHandle, isMine: true }));
-      let combined = [...myShared, ...SAMPLE_FRIEND_ENTRIES].sort(
-        (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
-      );
+      const sourceFriends = remoteFriendEntries.length > 0 ? remoteFriendEntries : SAMPLE_FRIEND_ENTRIES;
+      const seenIds = new Set();
+      let combined = [...myShared, ...sourceFriends]
+        .filter((item) => {
+          if (seenIds.has(item.id)) return false;
+          seenIds.add(item.id);
+          return true;
+        })
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
       if (friendsFacilityFilter !== 'All') {
         combined = combined.filter((e) => e.facilityType === friendsFacilityFilter);
       }
@@ -2022,6 +2095,9 @@
 
       entries.unshift(newEntry);
       persistData();
+      if (newEntry.shared) {
+        pushLogToSupabase(newEntry);
+      }
       closeLogModal();
       switchTab(formShared ? 'friends' : 'journal');
       showToast(formShared ? 'Published to Friends Feed' : 'Published to Journal');
@@ -2174,6 +2250,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       loadData();
       renderAll();
+      fetchRemoteLogs();
     });
   </script>
 </body>
