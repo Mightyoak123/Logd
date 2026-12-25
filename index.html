@@ -284,14 +284,16 @@
 
         <!-- Map Filter Pills -->
         <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5">
-            <button onclick="setMapFilter('all')" data-map-filter="all" class="map-filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider transition bg-elevated text-cream border border-terracotta/70">All Pins</button>
-            <button onclick="setMapFilter('mine')" data-map-filter="mine" class="map-filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider transition bg-surface text-taupe border border-borderWarm hover:text-cream">Mine</button>
-            <button onclick="setMapFilter('friends')" data-map-filter="friends" class="map-filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider transition bg-surface text-taupe border border-borderWarm hover:text-cream">Friends</button>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button onclick="setMapFilter('all')" data-map-filter="all" class="map-filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-elevated text-cream border border-terracotta/70">All Pins</button>
+            <button onclick="setMapFilter('mine')" data-map-filter="mine" class="map-filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-surface text-taupe border border-borderWarm hover:text-cream">Mine</button>
+            <button onclick="setMapFilter('friends')" data-map-filter="friends" class="map-filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-surface text-taupe border border-borderWarm hover:text-cream">Friends</button>
+            <button onclick="setMapFilter('public')" data-map-filter="public" class="map-filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-surface text-taupe border border-borderWarm hover:text-cream">Public</button>
           </div>
-          <div class="flex items-center gap-2.5 font-mono text-[9.5px] text-taupe">
-            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-terracotta border border-cream inline-block"></span>You</span>
-            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sage border border-cream inline-block"></span>Friends</span>
+          <div class="flex items-center gap-2 font-mono text-[9.5px] text-taupe shrink-0">
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-terracotta border border-cream inline-block"></span>You</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sage border border-cream inline-block"></span>Friends</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-400 border border-cream inline-block"></span>Public</span>
           </div>
         </div>
 
@@ -1147,7 +1149,7 @@
     let placesMarkersLayer = null;
     let nearbyBathroomsLayer = null;
     let lastFoundBathrooms = [];
-
+    let autoScannedBathrooms = false;
     // =========================================================
     // 2B. CORE HELPERS, PERSISTENCE & NAVIGATION
     // =========================================================
@@ -1237,6 +1239,10 @@
       if (tab === 'places') {
         renderPlaces();
         fetchRemoteLogs();
+        if (!autoScannedBathrooms) {
+          autoScannedBathrooms = true;
+          setTimeout(() => findNearbyBathrooms(), 350);
+        }
         setTimeout(() => { if (placesMap) placesMap.invalidateSize(); }, 120);
       }
       if (tab === 'stats') renderStats();
@@ -1640,32 +1646,14 @@
         if (mapFilter === 'all') pins = [...minePins, ...friendPins];
         if (mapFilter === 'mine') pins = minePins;
         if (mapFilter === 'friends') pins = friendPins;
+        if (mapFilter === 'public') pins = [];
 
-        const bounds = [];
-        pins.forEach((p) => {
-          const parts = String(p.coords).split(',').map((n) => parseFloat(n.trim()));
-          if (parts.length !== 2 || Number.isNaN(parts[0]) || Number.isNaN(parts[1])) return;
-          bounds.push(parts);
-          L.circleMarker(parts, {
-            radius: 7,
-            fillColor: p.isMine ? '#E07A3F' : '#7A9E7E',
-            color: '#F2EFE9',
-            weight: 2,
-            opacity: 1,
-            fillOpacity: 0.92,
-          })
-            .bindPopup(`
-              <div style="min-width:155px;">
-                <div style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:13.5px; color:#F2EFE9;">${escapeHTML(p.locationName)}</div>
-                <div style="font-family:'JetBrains Mono',monospace; font-size:9.5px; color:#9A938A; margin:2px 0;">@${escapeHTML(p.username)} &bull; ${p.rating.toFixed(1)}★</div>
-                ${p.facilityType ? `<div style="font-family:'JetBrains Mono',monospace; font-size:9px; color:#E07A3F;">${escapeHTML(p.facilityType)}</div>` : ''}
-              </div>
-            `)
-            .addTo(placesMarkersLayer);
-        });
-
-        if (bounds.length) {
-          placesMap.fitBounds(bounds, { padding: [36, 36], maxZoom: 14 });
+        if (nearbyBathroomsLayer) {
+          if (mapFilter === 'mine' || mapFilter === 'friends') {
+            placesMap.removeLayer(nearbyBathroomsLayer);
+          } else if (!placesMap.hasLayer(nearbyBathroomsLayer)) {
+            nearbyBathroomsLayer.addTo(placesMap);
+          }
         }
       }
 
