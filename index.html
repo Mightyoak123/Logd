@@ -1937,6 +1937,12 @@
       document.getElementById('log-modal').classList.remove('hidden');
       document.body.classList.add('overflow-hidden');
     }
+
+    function closeLogModal() {
+      const modal = document.getElementById('log-modal');
+      if (modal) modal.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
     function renderFormFacility() {
       const container = document.getElementById('form-facility-picker');
       container.innerHTML = FACILITY_TYPES.map((fac) => {
