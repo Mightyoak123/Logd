@@ -107,101 +107,89 @@
       <section id="view-journal" class="animate-fade-slide space-y-4 pb-4">
         <div class="flex items-baseline justify-between border-b border-borderWarm pb-2.5">
           <div>
-            <h1 class="font-serif text-lg font-semibold text-cream">Journal</h1>
-            <p class="font-mono text-[11px] text-taupe mt-0.5">Your private ledger &amp; field critiques</p>
+            <h1 class="font-serif text-xl font-bold text-cream">Field Ledger</h1>
+            <p class="font-mono text-[10.5px] text-taupe mt-0.5">Private chronicle &amp; personal ratings</p>
           </div>
           <span id="journal-count" class="font-mono text-[11px] text-taupe">0 logs</span>
         </div>
 
-        <div class="relative">
-          <svg class="w-3.5 h-3.5 text-taupe absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-          </svg>
-          <input id="journal-search" type="search" oninput="setJournalSearch(this.value)" placeholder="Search venues, notes, or tags..." aria-label="Search journal entries" class="w-full bg-surface border border-borderWarm focus:border-terracotta rounded-lg pl-9 pr-3 py-2 text-xs text-cream placeholder:text-taupe/60 focus:outline-none transition" />
-        </div>
-
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-            <button onclick="setFilter('all')" data-filter="all" class="filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-elevated text-cream border border-terracotta/70">All</button>
-            <button onclick="setFilter('liked')" data-filter="liked" class="filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-surface text-taupe border border-borderWarm hover:text-cream">Liked</button>
-            <button onclick="setFilter('ideal')" data-filter="ideal" class="filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-surface text-taupe border border-borderWarm hover:text-cream">Ideal (3–4)</button>
-            <button onclick="setFilter('top')" data-filter="top" class="filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-surface text-taupe border border-borderWarm hover:text-cream">4★+</button>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <div class="relative flex-1">
+            <svg class="w-3.5 h-3.5 text-taupe absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+            <input id="journal-search" type="search" oninput="setJournalSearch(this.value)" placeholder="Search venues, notes or tags..." aria-label="Search journal" class="w-full bg-surface border border-borderWarm focus:border-terracotta rounded-lg pl-9 pr-3 py-2 text-xs text-cream placeholder:text-taupe/60 focus:outline-none transition" />
           </div>
-          <select onchange="setSort(this.value)" aria-label="Sort entries" class="bg-surface border border-borderWarm rounded px-2 py-1 font-mono text-[10.5px] uppercase tracking-wider text-taupe focus:outline-none focus:border-terracotta shrink-0">
+          <select onchange="setSort(this.value)" aria-label="Sort entries" class="bg-surface border border-borderWarm focus:border-terracotta rounded-lg px-3 py-2 font-mono text-[11px] uppercase tracking-wider text-cream focus:outline-none">
             <option value="newest">Newest</option>
-            <option value="highest">Highest</option>
+            <option value="highest">Highest Rated</option>
           </select>
         </div>
 
-        <div id="journal-feed" class="space-y-4"></div>
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" data-filter="all" onclick="setFilter('all')" class="filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-elevated text-cream border border-terracotta/70">All</button>
+          <button type="button" data-filter="liked" onclick="setFilter('liked')" class="filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-surface text-taupe border border-borderWarm hover:text-cream">Liked ♥</button>
+          <button type="button" data-filter="ideal" onclick="setFilter('ideal')" class="filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-surface text-taupe border border-borderWarm hover:text-cream">Type 3–4</button>
+          <button type="button" data-filter="top" onclick="setFilter('top')" class="filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-surface text-taupe border border-borderWarm hover:text-cream">4★+</button>
+        </div>
+
+        <div id="journal-feed" class="space-y-3"></div>
       </section>
 
       <!-- VIEW 2: FRIENDS FEED -->
-      <section id="view-friends" class="hidden animate-fade-slide space-y-5 pb-4">
-        <div class="space-y-3">
-          <div class="flex items-start justify-between gap-3 border-b border-borderWarm pb-2.5">
-            <div>
-              <h1 class="font-serif text-lg font-semibold text-cream">Friends Feed</h1>
-              <p class="font-mono text-[11px] text-taupe mt-0.5">Live dispatches from your porcelain circle</p>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button id="friends-refresh-btn" onclick="manualRefreshFriends()" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface hover:bg-elevated border border-borderWarm hover:border-terracotta/60 text-taupe hover:text-terracotta transition active:scale-95" title="Refresh feed from cloud" aria-label="Refresh feed">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
-                </svg>
-              </button>
-              <button onclick="promptEditHandle()" class="inline-flex items-center gap-1.5 bg-surface hover:bg-elevated border border-borderWarm hover:border-terracotta/60 rounded-full px-3 py-1.5 transition shrink-0" title="Edit your username handle">
-                <span class="w-1.5 h-1.5 rounded-full bg-sage"></span>
-                <span id="friends-handle-label" class="font-mono text-[11px] text-cream">@you</span>
-                <svg class="w-3 h-3 text-taupe" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
-                </svg>
-              </button>
-            </div>
+      <section id="view-friends" class="hidden animate-fade-slide space-y-4 pb-4">
+        <div class="flex items-baseline justify-between border-b border-borderWarm pb-2.5 gap-2">
+          <div>
+            <h1 class="font-serif text-xl font-bold text-cream">Friends Feed</h1>
+            <p class="font-mono text-[10.5px] text-taupe mt-0.5">Public dispatches &amp; venue critiques</p>
           </div>
-
-          <div id="friends-profile-banner" class="hidden bg-surface border border-terracotta/40 rounded-lg p-3.5 space-y-2"></div>
-          <div id="friends-leaderboard" class="bg-surface border border-borderWarm rounded-lg p-3.5 space-y-2.5"></div>
-          <div id="friends-filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="promptEditHandle()" class="font-mono text-[10.5px] text-terracotta bg-surface border border-borderWarm hover:border-terracotta/60 px-2.5 py-1 rounded transition">
+              <span id="friends-handle-label">@you</span>
+            </button>
+            <button id="friends-refresh-btn" type="button" onclick="manualRefreshFriends()" aria-label="Refresh friends feed" class="w-7 h-7 flex items-center justify-center rounded bg-surface border border-borderWarm hover:border-terracotta/60 text-taupe hover:text-cream transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" /></svg>
+            </button>
+          </div>
         </div>
 
         <div id="handle-editor" class="hidden bg-surface border border-terracotta/40 rounded-lg p-3 flex items-center gap-2">
-          <span class="font-mono text-xs text-terracotta">@</span>
-          <input id="handle-input" type="text" maxlength="20" placeholder="your_handle" class="flex-1 bg-obsidian border border-borderWarm focus:border-terracotta rounded px-2.5 py-1.5 font-mono text-xs text-cream focus:outline-none" />
-          <button onclick="saveHandle()" class="bg-terracotta text-[#11100F] font-mono text-[10.5px] uppercase tracking-wider font-semibold px-3 py-1.5 rounded">Save</button>
-          <button onclick="closeHandleEditor()" class="font-mono text-[10.5px] uppercase tracking-wider text-taupe hover:text-cream px-1.5 py-1.5">Cancel</button>
+          <input id="handle-input" type="text" maxlength="24" placeholder="your_handle" class="flex-1 bg-obsidian border border-borderWarm focus:border-terracotta rounded px-2.5 py-1.5 font-mono text-xs text-cream focus:outline-none" />
+          <button type="button" onclick="saveHandle()" class="bg-terracotta text-[#11100F] font-mono text-[10px] uppercase tracking-wider font-semibold px-3 py-1.5 rounded">Save</button>
+          <button type="button" onclick="closeHandleEditor()" class="font-mono text-[10px] uppercase tracking-wider text-taupe hover:text-cream px-2">Cancel</button>
         </div>
 
-        <div id="friends-feed" class="space-y-4"></div>
+        <div id="friends-leaderboard" class="bg-surface border border-borderWarm rounded-lg p-3.5 space-y-2"></div>
+        <div id="friends-profile-banner" class="hidden bg-surface border border-terracotta/40 rounded-lg p-3"></div>
+        <div id="friends-filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        <div id="friends-feed" class="space-y-3"></div>
       </section>
 
-      <!-- VIEW 3: PLACES -->
-      <section id="view-places" class="hidden animate-fade-slide space-y-5 pb-4">
+      <!-- VIEW 3: PLACES MAP -->
+      <section id="view-places" class="hidden animate-fade-slide space-y-4 pb-4">
         <div class="flex items-baseline justify-between border-b border-borderWarm pb-2.5">
           <div>
-            <h1 class="font-serif text-lg font-semibold text-cream">Venue Critic</h1>
-            <p class="font-mono text-[11px] text-taupe mt-0.5">Aggregated scores by logged postcode &amp; facility</p>
+            <h1 class="font-serif text-xl font-bold text-cream">Venue Critic</h1>
+            <p class="font-mono text-[10.5px] text-taupe mt-0.5">Aggregated scores by logged postcode &amp; facility</p>
           </div>
           <span id="places-count" class="font-mono text-[11px] text-taupe">0 venues</span>
         </div>
 
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-            <button onclick="setMapFilter('all')" data-map-filter="all" class="map-filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-elevated text-cream border border-terracotta/70">All Pins</button>
-            <button onclick="setMapFilter('mine')" data-map-filter="mine" class="map-filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-surface text-taupe border border-borderWarm hover:text-cream">Mine</button>
-            <button onclick="setMapFilter('friends')" data-map-filter="friends" class="map-filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-surface text-taupe border border-borderWarm hover:text-cream">Friends</button>
-            <button onclick="setMapFilter('public')" data-map-filter="public" class="map-filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-surface text-taupe border border-borderWarm hover:text-cream">Public</button>
+            <button type="button" data-map-filter="all" onclick="setMapFilter('all')" class="map-filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-elevated text-cream border border-terracotta/70">All Pins</button>
+            <button type="button" data-map-filter="mine" onclick="setMapFilter('mine')" class="map-filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-surface text-taupe border border-borderWarm hover:text-cream">Mine</button>
+            <button type="button" data-map-filter="friends" onclick="setMapFilter('friends')" class="map-filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-surface text-taupe border border-borderWarm hover:text-cream">Friends</button>
+            <button type="button" data-map-filter="public" onclick="setMapFilter('public')" class="map-filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition bg-surface text-taupe border border-borderWarm hover:text-cream">Public</button>
           </div>
-          <div class="flex items-center gap-2 font-mono text-[9.5px] text-taupe shrink-0">
-            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-terracotta border border-cream inline-block"></span>You</span>
-            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sage border border-cream inline-block"></span>Friends</span>
-            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-400 border border-cream inline-block"></span>Public</span>
+          <div class="flex items-center gap-2.5 font-mono text-[10px] text-taupe">
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-terracotta"></span>You</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sage"></span>Friends</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#38BDF8]"></span>Public</span>
           </div>
         </div>
 
-        <div class="bg-surface border border-borderWarm rounded-lg overflow-hidden shadow-lg">
-          <div id="places-map" class="w-full h-64 sm:h-72 z-10 relative"></div>
-        </div>
+        <div id="places-map" class="w-full h-72 rounded-xl border border-borderWarm overflow-hidden shadow-lg z-0"></div>
 
         <div class="bg-surface border border-borderWarm rounded-lg p-4 space-y-3">
           <div class="flex items-start justify-between gap-3">
@@ -416,13 +404,21 @@
         </div>
 
         <div>
-          <label class="block font-mono text-[10px] uppercase tracking-widest text-taupe mb-2">Context Tags</label>
-          <div id="form-tags-picker" class="flex flex-wrap gap-1.5"></div>
+          <label class="block font-mono text-[10px] uppercase tracking-widest text-taupe mb-2">Context Tags <span class="text-taupe/60">(Top used &amp; custom)</span></label>
+          <div id="form-tags-picker" class="flex flex-wrap gap-1.5 mb-2"></div>
+          <div class="flex gap-2">
+            <input id="form-custom-tag-input" type="text" maxlength="24" placeholder="Add custom tag (e.g. Spicy Curry)..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomTag();}" class="flex-1 bg-obsidian border border-borderWarm focus:border-terracotta rounded px-2.5 py-1.5 font-mono text-xs text-cream placeholder:text-taupe/50 focus:outline-none transition" />
+            <button type="button" onclick="addCustomTag()" class="shrink-0 bg-elevated hover:bg-[#2f2b27] border border-borderWarm text-cream font-mono text-[10.5px] uppercase tracking-wider px-3 py-1.5 rounded transition active:scale-95">+ Add</button>
+          </div>
         </div>
 
         <div>
-          <label class="block font-mono text-[10px] uppercase tracking-widest text-taupe mb-2">Facility Type</label>
-          <div id="form-facility-picker" class="flex flex-wrap gap-1.5"></div>
+          <label class="block font-mono text-[10px] uppercase tracking-widest text-taupe mb-2">Facility Type <span class="text-taupe/60">(Select or add your own)</span></label>
+          <div id="form-facility-picker" class="flex flex-wrap gap-1.5 mb-2"></div>
+          <div class="flex gap-2">
+            <input id="form-custom-facility-input" type="text" maxlength="26" placeholder="Add facility type (e.g. Gym, Airport)..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomFacilityType();}" class="flex-1 bg-obsidian border border-borderWarm focus:border-terracotta rounded px-2.5 py-1.5 font-mono text-xs text-cream placeholder:text-taupe/50 focus:outline-none transition" />
+            <button type="button" onclick="addCustomFacilityType()" class="shrink-0 bg-elevated hover:bg-[#2f2b27] border border-borderWarm text-cream font-mono text-[10.5px] uppercase tracking-wider px-3 py-1.5 rounded transition active:scale-95">+ Add</button>
+          </div>
         </div>
 
         <div class="bg-obsidian/60 border border-borderWarm rounded-lg p-3.5">
@@ -450,12 +446,12 @@
           <input id="form-datetime" type="datetime-local" class="w-full bg-obsidian border border-borderWarm focus:border-terracotta rounded px-3 py-2 font-mono text-xs text-cream focus:outline-none transition" />
         </div>
 
-        <div class="bg-obsidian/60 border border-borderWarm rounded-lg px-3.5 py-2.5 flex items-center justify-between">
+        <div class="bg-obsidian/60 border border-borderWarm rounded-lg px-3.5 py-2.5 flex items-center justify-between gap-3">
           <div>
-            <span class="font-mono text-[10.5px] uppercase tracking-wider text-cream font-medium">Share to Friends Feed</span>
-            <span class="block font-serif italic text-[11px] text-taupe">Off by default for Home entries</span>
+            <span class="font-mono text-[10.5px] uppercase tracking-wider text-cream font-medium">Share Facility Publicly</span>
+            <span id="form-share-hint" class="block font-serif italic text-[11px] text-taupe">Kept private automatically for Home entries</span>
           </div>
-          <button type="button" id="form-share-btn" onclick="toggleFormShare()" class="px-3 py-1.5 rounded border font-mono text-[10.5px] uppercase tracking-wider transition active:scale-95 bg-surface border-borderWarm text-taupe">Private</button>
+          <button type="button" id="form-share-btn" onclick="toggleFormShare()" class="px-3 py-1.5 rounded border font-mono text-[10px] uppercase tracking-wider transition active:scale-95 bg-surface border-borderWarm text-taupe shrink-0">Private</button>
         </div>
 
         <div>
@@ -693,6 +689,8 @@
     const HANDLE_STORAGE_KEY = 'logd_user_handle_v1';
     const FRIEND_LIKES_KEY = 'logd_friend_likes_v1';
     const LISTS_STORAGE_KEY = 'logd_curated_lists_v1';
+    const CUSTOM_TAGS_KEY = 'logd_custom_tags_v1';
+    const CUSTOM_FACILITIES_KEY = 'logd_custom_facilities_v1';
 
     const BRISTOL_META = {
       1: { name: 'Separate Hard Lumps', subtitle: 'Stoic, stubborn, difficult to pass', clinical: 'Severe constipation', accent: '#B85D28', tint: '#261912' },
@@ -714,9 +712,9 @@
     ];
 
     const SEED_ENTRIES = [
-      { id: 'seed_1', createdAt: new Date(Date.now() - 1000 * 60 * 60 * 3).toISOString(), bristolType: 4, rating: 4.5, isLiked: true, cleanWipe: true, facilityType: 'Home', shared: false, tags: ['Post-Coffee', 'Ghost Wipe', 'Quiet Sanctuary'], locationName: 'Home Sanctuary', coords: '-36.7167, 144.2500', review: 'Effortless pacing, warm morning acoustics, and a zero-residue finale.' },
-      { id: 'seed_2', createdAt: new Date(Date.now() - 1000 * 60 * 60 * 26).toISOString(), bristolType: 3, rating: 3.5, isLiked: false, cleanWipe: false, facilityType: 'Cafe / Restaurant', shared: true, tags: ['Morning Routine', 'Reading Material'], locationName: 'Hustler Coffee Eaglehawk', coords: '-36.7161, 144.2503', review: 'A slightly cracked exterior gave way to dependable structural integrity.' },
-      { id: 'seed_3', createdAt: new Date(Date.now() - 1000 * 60 * 60 * 52).toISOString(), bristolType: 4, rating: 4.0, isLiked: true, cleanWipe: true, facilityType: 'Public Restroom', shared: true, tags: ['Quiet Sanctuary', 'High Speed'], locationName: 'Lake Neangar Reserve', coords: '-36.7115, 144.2546', review: 'Shockingly dignified council architecture. Crisp airflow and zero queues.' },
+      { id: 'seed_1', createdAt: new Date(Date.now() - 1000 * 60 * 60 * 3).toISOString(), bristolType: 4, rating: 4.5, facilityRating: 4.5, isLiked: true, cleanWipe: true, facilityType: 'Home', shared: false, tags: ['Post-Coffee', 'Ghost Wipe', 'Quiet Sanctuary'], locationName: 'Home Sanctuary', coords: '-36.7167, 144.2500', review: 'Effortless pacing, warm morning acoustics, and a zero-residue finale.' },
+      { id: 'seed_2', createdAt: new Date(Date.now() - 1000 * 60 * 60 * 26).toISOString(), bristolType: 3, rating: 3.5, facilityRating: 4.0, isLiked: false, cleanWipe: false, facilityType: 'Cafe / Restaurant', shared: true, tags: ['Morning Routine', 'Reading Material'], locationName: 'Hustler Coffee Eaglehawk', coords: '-36.7161, 144.2503', review: 'A slightly cracked exterior gave way to dependable structural integrity.' },
+      { id: 'seed_3', createdAt: new Date(Date.now() - 1000 * 60 * 60 * 52).toISOString(), bristolType: 4, rating: 4.0, facilityRating: 4.0, isLiked: true, cleanWipe: true, facilityType: 'Public Restroom', shared: true, tags: ['Quiet Sanctuary', 'High Speed'], locationName: 'Lake Neangar Reserve', coords: '-36.7115, 144.2546', review: 'Shockingly dignified council architecture. Crisp airflow and zero queues.' },
     ];
 
     const SEED_LISTS = [
@@ -725,14 +723,16 @@
     ];
 
     const SAMPLE_FRIEND_ENTRIES = [
-      { id: 'friend_1', username: 'dazza_b', createdAt: new Date(Date.now() - 1000 * 60 * 48).toISOString(), bristolType: 4, rating: 4.5, cleanWipe: true, facilityType: 'Pub / Bar', locationName: 'The Rifle Brigade Hotel', coords: '-36.7599, 144.2747', review: 'Immaculate heritage tiling, surprisingly forgiving lighting, and zero lock wobble.' },
-      { id: 'friend_2', username: 'sienna_m', createdAt: new Date(Date.now() - 1000 * 60 * 60 * 6).toISOString(), bristolType: 3, rating: 4.0, cleanWipe: true, facilityType: 'Cafe / Restaurant', locationName: 'Hustler Coffee Eaglehawk', coords: '-36.7161, 144.2503', review: 'Warm ambient playlist effectively masked any third-act pacing issues.' },
-      { id: 'friend_3', username: 'mick_o', createdAt: new Date(Date.now() - 1000 * 60 * 60 * 18).toISOString(), bristolType: 5, rating: 2.0, cleanWipe: false, facilityType: 'Servo / Roadtrip', locationName: 'Ampol High Street', coords: '-36.7689, 144.2654', review: 'Had to ask for the plastic spoon key behind the counter.' },
-      { id: 'friend_4', username: 'tash_k', createdAt: new Date(Date.now() - 1000 * 60 * 60 * 31).toISOString(), bristolType: 4, rating: 3.5, cleanWipe: true, facilityType: 'Public Restroom', locationName: 'Lake Neangar Reserve', coords: '-36.7115, 144.2546', review: 'Brisk, breezy, and unexpectedly serene.' },
+      { id: 'friend_1', username: 'dazza_b', createdAt: new Date(Date.now() - 1000 * 60 * 48).toISOString(), bristolType: 4, rating: 4.5, facilityRating: 4.5, cleanWipe: true, facilityType: 'Pub / Bar', locationName: 'The Rifle Brigade Hotel', coords: '-36.7599, 144.2747', review: 'Immaculate heritage tiling, surprisingly forgiving lighting, and zero lock wobble.' },
+      { id: 'friend_2', username: 'sienna_m', createdAt: new Date(Date.now() - 1000 * 60 * 60 * 6).toISOString(), bristolType: 3, rating: 4.0, facilityRating: 4.0, cleanWipe: true, facilityType: 'Cafe / Restaurant', locationName: 'Hustler Coffee Eaglehawk', coords: '-36.7161, 144.2503', review: 'Warm ambient playlist effectively masked any third-act pacing issues.' },
+      { id: 'friend_3', username: 'mick_o', createdAt: new Date(Date.now() - 1000 * 60 * 60 * 18).toISOString(), bristolType: 5, rating: 2.0, facilityRating: 1.5, cleanWipe: false, facilityType: 'Servo / Roadtrip', locationName: 'Ampol High Street', coords: '-36.7689, 144.2654', review: 'Had to ask for the plastic spoon key behind the counter.' },
+      { id: 'friend_4', username: 'tash_k', createdAt: new Date(Date.now() - 1000 * 60 * 60 * 31).toISOString(), bristolType: 4, rating: 3.5, facilityRating: 4.0, cleanWipe: true, facilityType: 'Public Restroom', locationName: 'Lake Neangar Reserve', coords: '-36.7115, 144.2546', review: 'Brisk, breezy, and unexpectedly serene.' },
     ];
 
     let entries = [];
     let curatedLists = [];
+    let customTags = [];
+    let customFacilities = [];
     let friendLikes = {};
     let userHandle = 'you';
     let activeTab = 'journal';
@@ -784,6 +784,8 @@
       try { const raw = localStorage.getItem(STORAGE_KEY); entries = raw ? JSON.parse(raw) : [...SEED_ENTRIES]; } catch (e) { entries = [...SEED_ENTRIES]; }
       try { const rawLists = localStorage.getItem(LISTS_STORAGE_KEY); curatedLists = rawLists ? JSON.parse(rawLists) : JSON.parse(JSON.stringify(SEED_LISTS)); } catch (e) { curatedLists = JSON.parse(JSON.stringify(SEED_LISTS)); }
       try { const rawLikes = localStorage.getItem(FRIEND_LIKES_KEY); friendLikes = rawLikes ? JSON.parse(rawLikes) : {}; } catch (e) { friendLikes = {}; }
+      try { const rawTags = localStorage.getItem(CUSTOM_TAGS_KEY); customTags = rawTags ? JSON.parse(rawTags) : []; } catch (e) { customTags = []; }
+      try { const rawFacs = localStorage.getItem(CUSTOM_FACILITIES_KEY); customFacilities = rawFacs ? JSON.parse(rawFacs) : []; } catch (e) { customFacilities = []; }
       userHandle = localStorage.getItem(HANDLE_STORAGE_KEY) || 'you';
       const handleLabel = document.getElementById('friends-handle-label');
       if (handleLabel) handleLabel.textContent = `@${userHandle}`;
@@ -792,6 +794,19 @@
     function persistData() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); } catch (e) {} }
     function persistLists() { try { localStorage.setItem(LISTS_STORAGE_KEY, JSON.stringify(curatedLists)); } catch (e) {} }
     function persistFriendLikes() { try { localStorage.setItem(FRIEND_LIKES_KEY, JSON.stringify(friendLikes)); } catch (e) {} }
+    function persistCustomTags() { try { localStorage.setItem(CUSTOM_TAGS_KEY, JSON.stringify(customTags)); } catch (e) {} }
+    function persistCustomFacilities() { try { localStorage.setItem(CUSTOM_FACILITIES_KEY, JSON.stringify(customFacilities)); } catch (e) {} }
+
+    function getAllFacilityTypes() {
+      return [...new Set([...FACILITY_TYPES, ...customFacilities])];
+    }
+
+    function getQuickSelectTags() {
+      const usage = {};
+      entries.forEach((e) => (e.tags || []).forEach((t) => { usage[t] = (usage[t] || 0) + 1; }));
+      const all = [...new Set([...formTags, ...customTags, ...Object.keys(usage), ...AVAILABLE_TAGS])];
+      return all.sort((a, b) => (usage[b] || 0) - (usage[a] || 0));
+    }
 
     function restoreSampleData() {
       entries = [...SEED_ENTRIES];
@@ -1166,9 +1181,9 @@
       const banner = document.getElementById('friends-profile-banner');
       if (!feed) return;
       if (filterBar) {
-        filterBar.innerHTML = ['All', ...FACILITY_TYPES].map((fac) => {
+        filterBar.innerHTML = ['All', ...getAllFacilityTypes()].map((fac) => {
           const active = friendsFacilityFilter === fac;
-          return `<button type="button" onclick="setFriendsFacilityFilter('${fac}')" class="px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition ${active ? 'bg-elevated text-cream border border-terracotta/70' : 'bg-surface text-taupe border border-borderWarm hover:text-cream'}">${escapeHTML(fac)}</button>`;
+          return `<button type="button" onclick="setFriendsFacilityFilter('${escapeHTML(fac).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider whitespace-nowrap transition ${active ? 'bg-elevated text-cream border border-terracotta/70' : 'bg-surface text-taupe border border-borderWarm hover:text-cream'}">${escapeHTML(fac)}</button>`;
         }).join('');
       }
       const myShared = entries.filter((e) => e.shared).map((e) => ({ ...e, username: userHandle, isMine: true }));
@@ -1252,7 +1267,7 @@
               <div class="flex items-center gap-4">
                 <button type="button" onclick="toggleFriendLike('${e.id}')" class="font-mono text-[10.5px] uppercase tracking-wider transition ${liked ? 'text-sage' : 'text-taupe hover:text-cream'}">${liked ? '♥' : '♡'} ${likeCount > 0 ? likeCount : 'Like'}</button>
                 <button type="button" onclick="toggleCommentsPanel('${e.id}')" class="font-mono text-[10.5px] uppercase tracking-wider transition ${commentsOpen ? 'text-terracotta' : 'text-taupe hover:text-cream'}">Comments${postComments.length ? ` (${postComments.length})` : ''}</button>
-                <button type="button" onclick="openShareModal('${e.id}')" class="font-mono text-[10.5px] uppercase tracking-wider text-taupe hover:text-terracotta transition">Share</button>
+                <button type="button" onclick="openShareModal('${e.id}')" class="font-mono text-[10px] uppercase tracking-wider text-taupe hover:text-terracotta transition">Share</button>
               </div>
               ${canDelete ? friendDeleteControl : ''}
             </div>
@@ -1526,13 +1541,66 @@
     }
 
     function closeLogModal() { const modal = document.getElementById('log-modal'); if (modal) modal.classList.add('hidden'); document.body.classList.remove('overflow-hidden'); }
-    function renderFormFacility() { document.getElementById('form-facility-picker').innerHTML = FACILITY_TYPES.map((fac) => `<button type="button" onclick="selectFormFacility('${fac}')" class="px-2.5 py-1 rounded font-mono text-[10.5px] border transition active:scale-95 ${formFacility === fac ? 'bg-terracotta/15 border-terracotta/70 text-terracotta' : 'bg-obsidian border-borderWarm text-taupe hover:text-cream'}">${escapeHTML(fac)}</button>`).join(''); }
-    function selectFormFacility(fac) { formFacility = fac; formShared = fac !== 'Home'; renderFormFacility(); updateFormShareUI(); }
+
+    function toggleFormLike() { formLiked = !formLiked; updateFormLikeUI(); }
+    function updateFormLikeUI() {
+      const btn = document.getElementById('form-like-btn');
+      const icon = document.getElementById('form-like-icon');
+      if (!btn || !icon) return;
+      btn.className = formLiked
+        ? 'flex flex-col items-center justify-center w-14 h-14 rounded-lg border border-sage/60 bg-sageDark transition active:scale-95 text-sage'
+        : 'flex flex-col items-center justify-center w-14 h-14 rounded-lg border border-borderWarm bg-surface transition active:scale-95 text-taupe hover:text-cream';
+      icon.setAttribute('fill', formLiked ? 'currentColor' : 'none');
+    }
+
+    function toggleFormClean() { formClean = !formClean; updateFormCleanUI(); }
+    function updateFormCleanUI() {
+      const btn = document.getElementById('form-clean-btn');
+      if (!btn) return;
+      btn.textContent = formClean ? 'On ✓' : 'Off';
+      btn.className = formClean
+        ? 'px-3 py-1.5 rounded border font-mono text-[10.5px] uppercase tracking-wider transition active:scale-95 bg-sageDark border-sage/50 text-sage'
+        : 'px-3 py-1.5 rounded border font-mono text-[10.5px] uppercase tracking-wider transition active:scale-95 bg-surface border-borderWarm text-taupe';
+    }
+
+    function renderFormFacility() {
+      const allFacs = getAllFacilityTypes();
+      document.getElementById('form-facility-picker').innerHTML = allFacs.map((fac) => `<button type="button" onclick="selectFormFacility('${escapeHTML(fac).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded font-mono text-[10.5px] border transition active:scale-95 ${formFacility === fac ? 'bg-terracotta/15 border-terracotta/70 text-terracotta' : 'bg-obsidian border-borderWarm text-taupe hover:text-cream'}">${escapeHTML(fac)}</button>`).join('');
+    }
+    function addCustomFacilityType() {
+      const inp = document.getElementById('form-custom-facility-input');
+      if (!inp) return;
+      const val = inp.value.trim();
+      if (!val) return;
+      if (!getAllFacilityTypes().some((f) => f.toLowerCase() === val.toLowerCase())) {
+        customFacilities.push(val);
+        persistCustomFacilities();
+      }
+      inp.value = '';
+      selectFormFacility(val);
+      showToast(`Added "${val}"`);
+    }
+    function selectFormFacility(fac) {
+      formFacility = fac;
+      const isHome = fac.toLowerCase() === 'home';
+      formShared = !isHome;
+      renderFormFacility();
+      updateFormShareUI();
+    }
     function toggleFormShare() { formShared = !formShared; updateFormShareUI(); }
     function updateFormShareUI() {
       const btn = document.getElementById('form-share-btn');
+      const hint = document.getElementById('form-share-hint');
+      const isHome = (formFacility || '').toLowerCase() === 'home';
       btn.textContent = formShared ? 'Public ✓' : 'Private';
-      btn.className = formShared ? 'px-3 py-1.5 rounded border font-mono text-[10.5px] uppercase tracking-wider transition active:scale-95 bg-sageDark border-sage/50 text-sage' : 'px-3 py-1.5 rounded border font-mono text-[10.5px] uppercase tracking-wider transition active:scale-95 bg-surface border-borderWarm text-taupe';
+      btn.className = formShared
+        ? 'px-3 py-1.5 rounded border font-mono text-[10.5px] uppercase tracking-wider transition active:scale-95 bg-sageDark border-sage/50 text-sage shrink-0'
+        : 'px-3 py-1.5 rounded border font-mono text-[10.5px] uppercase tracking-wider transition active:scale-95 bg-surface border-borderWarm text-taupe shrink-0';
+      if (hint) {
+        hint.textContent = formShared
+          ? (isHome ? 'Warning: Your Home entry will be visible to friends' : 'Visible to friends on the feed & map')
+          : (isHome ? 'Home is private by default so your address stays hidden' : 'Saved to your private journal only');
+      }
     }
     function findNearbyVenues() {
       const status = document.getElementById('form-gps-status'), input = document.getElementById('form-location');
@@ -1572,7 +1640,7 @@
       for (let i = 1; i <= 5; i++) {
         const leftVal = i - 0.5;
         let svg = formRating >= i ? `<svg class="w-8 h-8 text-terracotta pointer-events-none" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>` : formRating >= leftVal ? `<svg class="w-8 h-8 pointer-events-none" viewBox="0 0 24 24"><defs><linearGradient id="form-half-${i}"><stop offset="50%" stop-color="#E07A3F"/><stop offset="50%" stop-color="#2E2A26"/></linearGradient></defs><path fill="url(#form-half-${i})" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>` : `<svg class="w-8 h-8 text-[#2E2A26] pointer-events-none" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
-        out += `<div class="relative w-8 h-8">${svg}<button type="button" onclick="setFormRating(${leftVal})" class="absolute inset-y-0 left-0 w-1/2 z-10"></button><button type="button" onclick="setFormRating(${i})" class="absolute inset-y-0 right-0 w-1/2 z-10"></button></div>`;
+        out += `<div class="relative w-8 h-8">${svg}<button type="button" onclick="setFormRating(${leftVal})" class="absolute inset-y-0 left-0 w-1/2 z-10" aria-label="Rate ${leftVal} stars"></button><button type="button" onclick="setFormRating(${i})" class="absolute inset-y-0 right-0 w-1/2 z-10" aria-label="Rate ${i} stars"></button></div>`;
       }
       document.getElementById('form-star-picker').innerHTML = out;
     }
@@ -1583,24 +1651,35 @@
       for (let i = 1; i <= 5; i++) {
         const leftVal = i - 0.5;
         let svg = formFacilityRating >= i ? `<svg class="w-7 h-7 text-sage pointer-events-none" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>` : formFacilityRating >= leftVal ? `<svg class="w-7 h-7 pointer-events-none" viewBox="0 0 24 24"><defs><linearGradient id="fac-half-${i}"><stop offset="50%" stop-color="#7A9E7E"/><stop offset="50%" stop-color="#2E2A26"/></linearGradient></defs><path fill="url(#fac-half-${i})" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>` : `<svg class="w-7 h-7 text-[#2E2A26] pointer-events-none" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
-        out += `<div class="relative w-7 h-7">${svg}<button type="button" onclick="setFormFacilityRating(${leftVal})" class="absolute inset-y-0 left-0 w-1/2 z-10"></button><button type="button" onclick="setFormFacilityRating(${i})" class="absolute inset-y-0 right-0 w-1/2 z-10"></button></div>`;
+        out += `<div class="relative w-7 h-7">${svg}<button type="button" onclick="setFormFacilityRating(${leftVal})" class="absolute inset-y-0 left-0 w-1/2 z-10" aria-label="Rate venue ${leftVal} stars"></button><button type="button" onclick="setFormFacilityRating(${i})" class="absolute inset-y-0 right-0 w-1/2 z-10" aria-label="Rate venue ${i} stars"></button></div>`;
       }
       document.getElementById('form-facility-star-picker').innerHTML = out;
     }
     function setFormFacilityRating(val) { formFacilityRating = val; renderFormFacilityStars(); }
-    function toggleFormLike() { formLiked = !formLiked; updateFormLikeUI(); }
-    function updateFormLikeUI() {
-      const btn = document.getElementById('form-like-btn'), icon = document.getElementById('form-like-icon');
-      btn.className = formLiked ? 'flex flex-col items-center justify-center w-14 h-14 rounded-lg border border-sage/50 bg-sageDark text-sage transition active:scale-95' : 'flex flex-col items-center justify-center w-14 h-14 rounded-lg border border-borderWarm bg-surface text-taupe hover:text-cream transition active:scale-95';
-      icon.setAttribute('fill', formLiked ? 'currentColor' : 'none');
+
+    function renderFormTags() {
+      const allTags = getQuickSelectTags();
+      const usage = {};
+      entries.forEach((e) => (e.tags || []).forEach((t) => { usage[t] = (usage[t] || 0) + 1; }));
+      document.getElementById('form-tags-picker').innerHTML = allTags.map((tag) => {
+        const count = usage[tag] || 0;
+        const active = formTags.includes(tag);
+        return `<button type="button" onclick="toggleFormTag('${escapeHTML(tag).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded font-mono text-[11px] border transition active:scale-95 ${active ? 'bg-terracotta/15 border-terracotta/70 text-terracotta' : 'bg-obsidian border-borderWarm text-taupe hover:text-cream'}">${escapeHTML(tag)}${count > 0 ? ` <span class="opacity-60 text-[9.5px]">${count}</span>` : ''}</button>`;
+      }).join('');
     }
-    function toggleFormClean() { formClean = !formClean; updateFormCleanUI(); }
-    function updateFormCleanUI() {
-      const btn = document.getElementById('form-clean-btn');
-      btn.textContent = formClean ? 'Achieved ✓' : 'Off';
-      btn.className = formClean ? 'px-3 py-1.5 rounded border font-mono text-[10.5px] uppercase tracking-wider transition active:scale-95 bg-sageDark border-sage/50 text-sage' : 'px-3 py-1.5 rounded border font-mono text-[10.5px] uppercase tracking-wider transition active:scale-95 bg-surface border-borderWarm text-taupe';
+    function addCustomTag() {
+      const inp = document.getElementById('form-custom-tag-input');
+      if (!inp) return;
+      const val = inp.value.trim();
+      if (!val) return;
+      if (!customTags.some((t) => t.toLowerCase() === val.toLowerCase()) && !AVAILABLE_TAGS.some((t) => t.toLowerCase() === val.toLowerCase())) {
+        customTags.push(val);
+        persistCustomTags();
+      }
+      if (!formTags.includes(val)) formTags.push(val);
+      inp.value = '';
+      renderFormTags();
     }
-    function renderFormTags() { document.getElementById('form-tags-picker').innerHTML = AVAILABLE_TAGS.map((tag) => `<button type="button" onclick="toggleFormTag('${tag}')" class="px-2.5 py-1 rounded font-mono text-[11px] border transition active:scale-95 ${formTags.includes(tag) ? 'bg-terracotta/15 border-terracotta/70 text-terracotta' : 'bg-obsidian border-borderWarm text-taupe hover:text-cream'}">${tag}</button>`).join(''); }
     function toggleFormTag(tag) { formTags = formTags.includes(tag) ? formTags.filter((t) => t !== tag) : [...formTags, tag]; renderFormTags(); }
 
     window.addEventListener('DOMContentLoaded', () => { loadData(); renderAll(); fetchRemoteLogs(); });
