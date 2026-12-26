@@ -200,6 +200,14 @@
           <span id="journal-count" class="font-mono text-[11px] text-taupe">0 logs</span>
         </div>
 
+        <!-- Journal Search Bar -->
+        <div class="relative">
+          <svg class="w-3.5 h-3.5 text-taupe absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+          </svg>
+          <input id="journal-search" type="search" oninput="setJournalSearch(this.value)" placeholder="Search venues, notes, or tags..." aria-label="Search journal entries" class="w-full bg-surface border border-borderWarm focus:border-terracotta rounded-lg pl-9 pr-3 py-2 text-xs text-cream placeholder:text-taupe/60 focus:outline-none transition" />
+        </div>
+
         <!-- Filter & Sort Bar -->
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
@@ -322,7 +330,15 @@
         </div>
 
         <div class="space-y-2.5 pt-2">
-          <h2 class="font-serif text-base font-semibold text-cream">Venue Ledger</h2>
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-serif text-base font-semibold text-cream">Venue Ledger</h2>
+          </div>
+          <div class="relative">
+            <svg class="w-3.5 h-3.5 text-taupe absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+            <input id="places-search" type="search" oninput="setPlacesSearch(this.value)" placeholder="Search logged venues or facility types..." aria-label="Search venues" class="w-full bg-surface border border-borderWarm focus:border-terracotta rounded-lg pl-9 pr-3 py-2 text-xs text-cream placeholder:text-taupe/60 focus:outline-none transition" />
+          </div>
           <div id="places-grid" class="grid grid-cols-1 gap-3"></div>
         </div>
       </section>
@@ -583,7 +599,7 @@
           <label for="form-location" class="block font-mono text-[10px] uppercase tracking-widest text-taupe mb-1.5">Venue / Business Name</label>
           <div class="flex gap-2">
             <input id="form-location" type="text" placeholder="e.g. Rifle Brigade Hotel, Home..." class="flex-1 bg-obsidian border border-borderWarm focus:border-terracotta rounded px-3 py-2 text-sm text-cream placeholder:text-taupe/50 focus:outline-none transition" required />
-            <button type="button" onclick="findNearbyVenues()" class="shrink-0 inline-flex items-center gap-1.5 bg-elevated hover:bg-[#2f2b27] border border-borderWarm text-cream font-mono text-[11px] uppercase tracking-wider px-3 py-2 rounded transition active:scale-95">
+            <button type="button" onclick="findNearbyVenues()" aria-label="Find nearby venues using GPS" class="shrink-0 inline-flex items-center gap-1.5 bg-elevated hover:bg-[#2f2b27] border border-borderWarm text-cream font-mono text-[11px] uppercase tracking-wider px-3 py-2 rounded transition active:scale-95">
               <svg class="w-3.5 h-3.5 text-terracotta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v3m0 14v3m10-10h-3M5 12H2m14 0a4 4 0 11-8 0 4 4 0 018 0z" />
               </svg>
@@ -592,6 +608,11 @@
           </div>
           <p id="form-gps-status" class="font-mono text-[10.5px] text-taupe mt-1 hidden"></p>
           <div id="nearby-venues-chips" class="flex flex-wrap gap-1.5 mt-2 hidden"></div>
+        </div>
+
+        <div>
+          <label for="form-datetime" class="block font-mono text-[10px] uppercase tracking-widest text-taupe mb-1.5">Date &amp; Time <span class="text-taupe/60">(Optional — backdate a visit)</span></label>
+          <input id="form-datetime" type="datetime-local" class="w-full bg-obsidian border border-borderWarm focus:border-terracotta rounded px-3 py-2 font-mono text-xs text-cream focus:outline-none transition" />
         </div>
 
         <div class="bg-obsidian/60 border border-borderWarm rounded-lg px-3.5 py-2.5 flex items-center justify-between">
@@ -899,6 +920,9 @@
     let activeTab = 'journal';
     let currentFilter = 'all';
     let currentSort = 'newest';
+    let journalSearchQuery = '';
+    let placesSearchQuery = '';
+    let confirmDeleteId = null;
     let friendsFacilityFilter = 'All';
     let friendsProfileFilter = null;
     let mapFilter = 'all';
@@ -996,6 +1020,26 @@
     }
 
     function setSort(s) { currentSort = s; renderJournal(); }
+    function setJournalSearch(q) { journalSearchQuery = String(q || '').trim().toLowerCase(); renderJournal(); }
+    function setPlacesSearch(q) { placesSearchQuery = String(q || '').trim().toLowerCase(); renderPlaces(); }
+
+    function requestDeleteConfirm(id, scope) {
+      confirmDeleteId = id;
+      if (scope === 'friends') renderFriends();
+      else renderJournal();
+    }
+
+    function cancelDeleteConfirm(scope) {
+      confirmDeleteId = null;
+      if (scope === 'friends') renderFriends();
+      else renderJournal();
+    }
+
+    function toDateTimeLocalValue(isoString) {
+      const d = isoString ? new Date(isoString) : new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
 
     function renderStarsHTML(rating) {
       let out = '';
@@ -1016,6 +1060,7 @@
     }
 
     function deleteEntry(id) {
+      confirmDeleteId = null;
       entries = entries.filter((x) => x.id !== id);
       persistData();
       renderAll();
@@ -1055,11 +1100,30 @@
       if (currentFilter === 'liked') list = list.filter((e) => e.isLiked);
       if (currentFilter === 'ideal') list = list.filter((e) => e.bristolType === 3 || e.bristolType === 4);
       if (currentFilter === 'top') list = list.filter((e) => e.rating >= 4);
+      if (journalSearchQuery) {
+        list = list.filter((e) =>
+          (e.locationName || '').toLowerCase().includes(journalSearchQuery) ||
+          (e.review || '').toLowerCase().includes(journalSearchQuery) ||
+          (e.facilityType || '').toLowerCase().includes(journalSearchQuery) ||
+          (e.tags || []).some((t) => t.toLowerCase().includes(journalSearchQuery))
+        );
+      }
       if (currentSort === 'highest') list.sort((a, b) => b.rating - a.rating);
       else list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
       if (countEl) countEl.textContent = `${list.length} ${list.length === 1 ? 'log' : 'logs'}`;
       if (!list.length) {
-        feed.innerHTML = `<div class="bg-surface border border-borderWarm border-dashed rounded-lg p-8 text-center font-serif italic text-taupe text-sm">No entries match this filter yet.</div>`;
+        if (entries.length === 0) {
+          feed.innerHTML = `
+            <div class="bg-surface border border-terracotta/30 rounded-xl p-7 text-center space-y-3 grain-overlay">
+              <div class="font-serif font-bold text-xl text-cream">Welcome to logd<span class="text-terracotta">.</span></div>
+              <p class="font-serif italic text-sm text-taupe max-w-xs mx-auto">Your private ledger is blank. Record your first visit to unlock stats, venue scores, and GP exports.</p>
+              <button type="button" onclick="openLogModal()" class="inline-flex items-center gap-1.5 bg-terracotta hover:bg-[#ea854a] active:scale-95 transition text-[#11100F] font-semibold text-xs uppercase tracking-wider px-4 py-2.5 rounded shadow-lg shadow-terracotta/15">
+                Log Your First Entry
+              </button>
+            </div>`;
+        } else {
+          feed.innerHTML = `<div class="bg-surface border border-borderWarm border-dashed rounded-lg p-8 text-center font-serif italic text-taupe text-sm">No entries match this filter or search.</div>`;
+        }
         return;
       }
       feed.innerHTML = list.map((e) => {
@@ -1070,8 +1134,11 @@
           const saved = (l.entryIds || []).includes(e.id);
           return `<button type="button" onclick="toggleEntryInList('${l.id}', '${e.id}')" class="font-mono text-[9px] uppercase tracking-wider px-2 py-0.5 rounded border transition ${saved ? 'bg-terracotta/15 border-terracotta/60 text-terracotta' : 'bg-obsidian border-borderWarm text-taupe hover:text-cream'}">${saved ? '✓ ' : '+ '}${escapeHTML(l.title)}</button>`;
         }).join('');
+        const deleteControl = confirmDeleteId === e.id
+          ? `<div class="flex items-center gap-2"><span class="font-mono text-[9.5px] text-taupe">Delete?</span><button type="button" onclick="deleteEntry('${e.id}')" class="font-mono text-[9.5px] uppercase tracking-wider text-red-400 font-semibold hover:underline">Confirm</button><button type="button" onclick="cancelDeleteConfirm('journal')" class="font-mono text-[9.5px] uppercase tracking-wider text-taupe hover:text-cream">Cancel</button></div>`
+          : `<button type="button" onclick="requestDeleteConfirm('${e.id}', 'journal')" class="font-mono text-[10px] uppercase tracking-wider text-taupe/70 hover:text-red-400 transition">Delete</button>`;
         return `
-          <article class="bg-surface border border-borderWarm rounded-lg p-4 space-y-3 shadow-md">
+          <article class="bg-surface border border-borderWarm rounded-lg p-4 space-y-3 shadow-md transition active:scale-[0.995]">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5">
@@ -1100,7 +1167,7 @@
                 <button type="button" onclick="openEditModal('${e.id}')" class="font-mono text-[10.5px] uppercase tracking-wider text-taupe hover:text-cream transition">Edit</button>
                 <button type="button" onclick="openShareModal('${e.id}')" class="font-mono text-[10.5px] uppercase tracking-wider text-taupe hover:text-terracotta transition">Share</button>
               </div>
-              <button type="button" onclick="deleteEntry('${e.id}')" class="font-mono text-[10px] uppercase tracking-wider text-taupe/70 hover:text-red-400 transition">Delete</button>
+              ${deleteControl}
             </div>
           </article>
         `;
@@ -1193,11 +1260,11 @@
         const canDelete = e.isMine || e.username === userHandle;
         const postComments = commentsByLogId[e.id] || [];
         const commentsOpen = Boolean(openCommentLogIds[e.id]);
+        const friendDeleteControl = confirmDeleteId === e.id
+          ? `<div class="flex items-center gap-2"><span class="font-mono text-[9.5px] text-taupe">Delete?</span><button type="button" onclick="confirmDeleteId=null; deleteRemoteLog('${e.id}')" class="font-mono text-[9.5px] uppercase tracking-wider text-red-400 font-semibold hover:underline">Confirm</button><button type="button" onclick="cancelDeleteConfirm('friends')" class="font-mono text-[9.5px] uppercase tracking-wider text-taupe hover:text-cream">Cancel</button></div>`
+          : `<button type="button" onclick="requestDeleteConfirm('${e.id}', 'friends')" class="font-mono text-[10px] uppercase tracking-wider text-taupe/70 hover:text-red-400 transition">Delete</button>`;
         return `
-          <article class="bg-surface border border-borderWarm rounded-lg p-4 space-y-2.5 shadow-md">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
+          <article class="bg-surface border border-borderWarm rounded-lg p-4 space-y-2.5 shadow-md transition active:scale-[0.995]">
                   <button type="button" onclick="setFriendsProfileFilter('${escapeHTML(e.username).replace(/'/g, "\\'")}')" class="font-mono text-[11px] font-semibold hover:underline ${e.isMine ? 'text-terracotta' : 'text-sage'}">@${escapeHTML(e.username)}</button>
                   <span class="font-mono text-[9.5px] text-taupe">&bull; ${dateStr}</span>
                 </div>
@@ -1221,20 +1288,24 @@
                 <button type="button" onclick="toggleCommentsPanel('${e.id}')" class="font-mono text-[10.5px] uppercase tracking-wider transition ${commentsOpen ? 'text-terracotta' : 'text-taupe hover:text-cream'}">Comments${postComments.length ? ` (${postComments.length})` : ''}</button>
                 <button type="button" onclick="openShareModal('${e.id}')" class="font-mono text-[10.5px] uppercase tracking-wider text-taupe hover:text-terracotta transition">Share</button>
               </div>
-              ${canDelete ? `<button type="button" onclick="deleteRemoteLog('${e.id}')" class="font-mono text-[10px] uppercase tracking-wider text-taupe/70 hover:text-red-400 transition">Delete</button>` : ''}
+              ${canDelete ? friendDeleteControl : ''}
             </div>
             ${commentsOpen ? `<div class="pt-2.5 mt-1 border-t border-borderWarm/70 space-y-2">${postComments.length ? postComments.map((c) => `<div class="bg-obsidian/60 border border-borderWarm rounded px-2.5 py-1.5 text-xs"><span class="font-mono text-[10px] text-sage font-semibold">@${escapeHTML(c.username)}</span><span class="text-cream/90 ml-1.5">${escapeHTML(c.body)}</span></div>`).join('') : `<p class="font-serif italic text-[11px] text-taupe">No comments yet — be the first critic.</p>`}<form onsubmit="event.preventDefault(); submitComment('${e.id}');" class="flex gap-1.5"><input id="comment-input-${e.id}" type="text" maxlength="160" placeholder="Add a critique..." class="flex-1 bg-obsidian border border-borderWarm focus:border-terracotta rounded px-2.5 py-1.5 text-xs text-cream placeholder:text-taupe/50 focus:outline-none" /><button type="submit" class="bg-terracotta text-[#11100F] font-mono text-[10px] uppercase tracking-wider font-semibold px-3 py-1.5 rounded">Post</button></form></div>` : ''}
           </article>`;
       }).join('');
     }
-
-    function setMapFilter(f) {
-      mapFilter = f;
-      document.querySelectorAll('.map-filter-pill').forEach((btn) => {
-        const active = btn.dataset.mapFilter === f;
-        btn.className = `map-filter-pill px-2.5 py-1 rounded text-[11px] font-mono uppercase tracking-wider transition ${active ? 'bg-elevated text-cream border border-terracotta/70' : 'bg-surface text-taupe border border-borderWarm hover:text-cream'}`;
-      });
-      renderPlaces();
+      let venues = Object.values(venueMap).sort((a, b) => b.totalRating / b.count - a.totalRating / a.count);
+      if (placesSearchQuery) {
+        venues = venues.filter((v) =>
+          v.name.toLowerCase().includes(placesSearchQuery) ||
+          v.facilityType.toLowerCase().includes(placesSearchQuery)
+        );
+      }
+      const countEl = document.getElementById('places-count');
+      if (countEl) countEl.textContent = `${venues.length} ${venues.length === 1 ? 'venue' : 'venues'}`;
+      const grid = document.getElementById('places-grid');
+      if (!grid) return;
+      grid.innerHTML = venues.length ? venues.map((v) => `<div class="bg-surface border border-borderWarm rounded-lg p-3.5 flex items-center justify-between gap-3"><div class="min-w-0"><h3 class="font-serif font-bold text-sm text-cream truncate">${escapeHTML(v.name)}</h3><div class="flex flex-wrap items-center gap-2 font-mono text-[10px] text-taupe mt-0.5"><span class="uppercase">${escapeHTML(v.facilityType)}</span><span>&bull;</span><span>${v.count} ${v.count === 1 ? 'visit' : 'visits'}</span>${v.facCount ? `<span>&bull;</span><span class="text-sage">Venue ${(v.facSum / v.facCount).toFixed(1)}★</span>` : ''}${v.cleanCount ? `<span>&bull;</span><span class="text-sage">${v.cleanCount} clean</span>` : ''}</div></div><div class="font-serif font-bold text-lg text-terracotta shrink-0">${(v.totalRating / v.count).toFixed(1)}<span class="text-xs ml-0.5">★</span></div></div>`).join('') : `<div class="bg-surface border border-borderWarm border-dashed rounded-lg p-6 text-center font-serif italic text-taupe text-xs">${placesSearchQuery ? 'No matching venues found.' : 'No venues logged yet.'}</div>`;
     }
 
     function renderPlaces() {
@@ -1321,84 +1392,84 @@
       status.classList.remove('hidden'); status.className = 'font-mono text-[10.5px] text-taupe'; status.textContent = 'Acquiring GPS & searching public restrooms within 1.2 km...';
       const runSearch = async (lat, lon, usedFallback) => {
         try {
-          const query = `[out:json][timeout:8];(node["amenity"="toilets"](around:1200,${lat},${lon});way["amenity"="toilets"](around:1200,${lat},${lon});node["amenity"~"pub|cafe|restaurant|fuel"](around:500,${lat},${lon}););out center 18;`;
-          const res = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(query) });
-          if (!res.ok) throw new Error('Overpass API unavailable');
-          const data = await res.json();
-          const rawItems = (data.elements || []).map((el) => {
-            const elLat = el.lat ?? el.center?.lat, elLon = el.lon ?? el.center?.lon;
-            if (elLat == null || elLon == null) return null;
-            const tags = el.tags || {}, isPublicToilet = tags.amenity === 'toilets';
-            return { name: tags.name || (isPublicToilet ? 'Public Restroom' : 'Nearby Venue'), lat: elLat, lon: elLon, dist: calcDistanceMeters(lat, lon, elLat, elLon), isPublicToilet, fac: inferFacilityFromOSM(tags), accessible: tags.wheelchair === 'yes', free: tags.fee === 'no' || (isPublicToilet && tags.fee !== 'yes') };
-          }).filter(Boolean).sort((a, b) => (a.isPublicToilet === b.isPublicToilet ? a.dist - b.dist : a.isPublicToilet ? -1 : 1)).slice(0, 8);
-          renderNearbyBathrooms(rawItems, lat, lon, usedFallback);
-        } catch (err) {
-          status.className = 'font-mono text-[10.5px] text-terracotta';
-          status.textContent = 'Could not reach OpenStreetMap right now. Try again in a moment.';
-          listEl.classList.add('hidden');
-        } finally { btn.disabled = false; btn.textContent = 'Find Nearest'; }
-      };
-      const fallback = () => runSearch(-36.7167, 144.25, true);
-      if (!navigator.geolocation) { fallback(); return; }
-      navigator.geolocation.getCurrentPosition((pos) => runSearch(pos.coords.latitude, pos.coords.longitude, false), fallback, { timeout: 6000 });
-    }
-
-    function renderNearbyBathrooms(items, userLat, userLon, usedFallback) {
-      const status = document.getElementById('bathroom-search-status'), listEl = document.getElementById('nearby-bathrooms-list');
-      if (!items.length) { status.textContent = 'No public restrooms found within 1.2 km.'; listEl.classList.add('hidden'); return; }
-      status.className = 'font-mono text-[10.5px] text-sage';
-      status.textContent = `Found ${items.length} nearby options${usedFallback ? ' (Eaglehawk, VIC fallback)' : ''}`;
-      if (placesMap) {
-        if (!nearbyBathroomsLayer) nearbyBathroomsLayer = L.layerGroup().addTo(placesMap);
-        nearbyBathroomsLayer.clearLayers();
-        const bounds = [[userLat, userLon]];
-        items.forEach((it) => {
-          bounds.push([it.lat, it.lon]);
-          L.circleMarker([it.lat, it.lon], { radius: 6.5, fillColor: '#60A5FA', color: '#F2EFE9', weight: 2, opacity: 1, fillOpacity: 0.9 }).bindPopup(`<div style="min-width:165px;"><div style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:13.5px; color:#F2EFE9;">${escapeHTML(it.name)}</div><div style="font-family:'JetBrains Mono',monospace; font-size:9.5px; color:#9A938A; margin:3px 0 6px;">${escapeHTML(it.fac)} &bull; ${formatDistance(it.dist)}</div><a href="https://www.google.com/maps/dir/?api=1&destination=${it.lat},${it.lon}" target="_blank" rel="noopener" style="font-family:'JetBrains Mono',monospace; font-size:10px; color:#60A5FA; text-decoration:underline;">Open Directions →</a></div>`).addTo(nearbyBathroomsLayer);
-        });
-        placesMap.fitBounds(bounds, { padding: [36, 36], maxZoom: 15 });
-      }
-      listEl.classList.remove('hidden');
-      listEl.innerHTML = items.map((it) => `<div class="bg-obsidian/70 border border-borderWarm rounded-lg p-3 flex items-center justify-between gap-3"><div class="min-w-0"><div class="font-serif font-semibold text-sm text-cream truncate">${escapeHTML(it.name)}</div><div class="flex flex-wrap items-center gap-1.5 mt-1 font-mono text-[9.5px] text-taupe"><span class="px-1.5 py-0.5 rounded bg-elevated border border-borderWarm text-cream/85 uppercase">${escapeHTML(it.fac)}</span><span class="text-sky-400">${formatDistance(it.dist)}</span>${it.accessible ? `<span class="text-sage">♿ Accessible</span>` : ''}${it.free ? `<span>· Free</span>` : ''}</div></div><div class="flex items-center gap-1.5 shrink-0"><a href="https://www.google.com/maps/dir/?api=1&destination=${it.lat},${it.lon}" target="_blank" rel="noopener" class="px-2 py-1.5 rounded bg-elevated hover:bg-[#2f2b27] border border-borderWarm font-mono text-[9.5px] uppercase tracking-wider text-cream transition">Go</a><button type="button" onclick="quickLogFromBathroom('${it.name.replace(/'/g, "\\'")}', '${it.fac}', ${it.lat}, ${it.lon})" class="px-2 py-1.5 rounded bg-terracotta/15 hover:bg-terracotta/25 border border-terracotta/50 font-mono text-[9.5px] uppercase tracking-wider text-terracotta transition">Log</button></div></div>`).join('');
-    }
-
-    function openNewListModal() { document.getElementById('new-list-title').value = ''; document.getElementById('new-list-desc').value = ''; document.getElementById('list-modal').classList.remove('hidden'); document.body.classList.add('overflow-hidden'); }
-    function closeNewListModal() { document.getElementById('list-modal').classList.add('hidden'); document.body.classList.remove('overflow-hidden'); }
-    function createNewList() {
-      const title = document.getElementById('new-list-title').value.trim(), desc = document.getElementById('new-list-desc').value.trim();
-      if (!title) return;
-      curatedLists.unshift({ id: 'list_' + Date.now(), title, desc: desc || 'Custom curated collection', entryIds: [] });
-      persistLists(); closeNewListModal(); renderCuratedLists(); showToast(`Created "${title}"`);
-    }
-    function toggleEntryInList(listId, entryId) {
-      const list = curatedLists.find((l) => l.id === listId);
-      if (!list) return;
-      if (list.entryIds.includes(entryId)) { list.entryIds = list.entryIds.filter((id) => id !== entryId); showToast(`Removed from ${list.title}`); }
-      else { list.entryIds.push(entryId); showToast(`Added to ${list.title}`); }
-      persistLists(); renderCuratedLists();
-    }
-    function renderCuratedLists() {
-      const container = document.getElementById('curated-lists-grid');
-      if (!container) return;
-      if (!curatedLists.length) { container.innerHTML = `<div class="bg-surface border border-borderWarm border-dashed rounded-lg p-6 text-center font-serif italic text-taupe text-xs">No curated lists yet.</div>`; return; }
-      container.innerHTML = curatedLists.map((list) => {
-        const matched = (list.entryIds || []).map((id) => entries.find((e) => e.id === id)).filter(Boolean);
-        const avg = matched.length ? (matched.reduce((s, e) => s + e.rating, 0) / matched.length).toFixed(1) : '—';
-        const chips = matched.length ? matched.slice(0, 4).map((e) => `<span class="font-mono text-[10px] bg-obsidian border border-borderWarm text-cream/90 px-2 py-0.5 rounded">${escapeHTML(e.locationName)} <span class="text-terracotta">${e.rating.toFixed(1)}★</span></span>`).join('') : `<span class="font-serif italic text-[11px] text-taupe/70">Empty — tap + on a Journal entry to add</span>`;
-        return `<div class="bg-surface border border-borderWarm rounded-lg p-3.5 space-y-2"><div class="flex items-start justify-between gap-2"><div><h3 class="font-serif font-bold text-sm text-cream">${escapeHTML(list.title)}</h3><p class="font-serif italic text-[11.5px] text-taupe">${escapeHTML(list.desc)}</p></div><span class="font-mono text-[10px] text-terracotta shrink-0">${matched.length} spots · ${avg}★</span></div><div class="flex flex-wrap gap-1.5 pt-1">${chips}</div></div>`;
-      }).join('');
-    }
-
-    function closeShareModal() { document.getElementById('share-modal').classList.add('hidden'); document.body.classList.remove('overflow-hidden'); }
-    function copyShareText() {
+    function downloadSharePNG() {
       if (!currentShareEntry) return;
-      const e = currentShareEntry, fullStars = Math.floor(e.rating), halfStar = e.rating % 1 >= 0.5 ? '½' : '';
-      const text = [`logd. — ${e.locationName}`, `${'★'.repeat(fullStars) + halfStar} (${e.rating.toFixed(1)}/5) · Bristol Type ${e.bristolType}${e.cleanWipe ? ' · Clean Wipe' : ''}`, e.review ? `"${e.review}"` : ''].filter(Boolean).join('\n');
-      const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.focus(); ta.select();
-      try { document.execCommand('copy'); showToast('Review copied to clipboard'); } catch (err) { showToast('Could not copy text'); }
-      document.body.removeChild(ta);
+      const e = currentShareEntry;
+      const meta = BRISTOL_META[e.bristolType] || BRISTOL_META[4];
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 680;
+      const ctx = canvas.getContext('2d');
+
+      // Background & subtle frame
+      ctx.fillStyle = '#11100F';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = '#2E2A26';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(44, 44, canvas.width - 88, canvas.height - 88);
+
+      // Brand header
+      ctx.font = 'bold 54px Georgia, serif';
+      ctx.fillStyle = '#F2EFE9';
+      ctx.fillText('logd', 88, 130);
+      ctx.fillStyle = '#E07A3F';
+      ctx.fillText('.', 198, 130);
+
+      // Bristol badge
+      ctx.font = 'bold 22px monospace';
+      ctx.fillStyle = meta.accent;
+      ctx.fillText(`TYPE ${e.bristolType}  •  ${meta.name.toUpperCase()}`, 88, 185);
+
+      // Stars & score
+      const fullStars = Math.floor(e.rating);
+      const halfStar = e.rating % 1 >= 0.5 ? '½' : '';
+      ctx.font = 'bold 42px sans-serif';
+      ctx.fillStyle = '#E07A3F';
+      ctx.fillText(`${'★'.repeat(fullStars)}${halfStar}  ${Number(e.rating).toFixed(1)} / 5.0`, 88, 255);
+
+      // Review quote with word wrap
+      ctx.font = 'italic 36px Georgia, serif';
+      ctx.fillStyle = '#F2EFE9';
+      const quote = `"${e.review || 'No notes recorded.'}"`;
+      const words = quote.split(' ');
+      let line = '';
+      let y = 340;
+      const maxWidth = canvas.width - 176;
+      for (let i = 0; i < words.length; i++) {
+        const testLine = line + words[i] + ' ';
+        if (ctx.measureText(testLine).width > maxWidth && i > 0) {
+          ctx.fillText(line.trim(), 88, y);
+          line = words[i] + ' ';
+          y += 50;
+          if (y > 500) { line += '…'; break; }
+        } else {
+          line = testLine;
+        }
+      }
+      ctx.fillText(line.trim(), 88, y);
+
+      // Footer venue + date
+      ctx.strokeStyle = '#262320';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(88, 550);
+      ctx.lineTo(canvas.width - 88, 550);
+      ctx.stroke();
+
+      const dateStr = new Date(e.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+      ctx.font = '24px monospace';
+      ctx.fillStyle = '#9A938A';
+      ctx.fillText(`${e.locationName}${e.facilityType ? ' · ' + e.facilityType : ''}`, 88, 595);
+      ctx.textAlign = 'right';
+      ctx.fillText(dateStr, canvas.width - 88, 595);
+
+      // Trigger download
+      const a = document.createElement('a');
+      a.download = `logd-${(e.locationName || 'review').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      showToast('PNG card downloaded ✓');
     }
-    function downloadSharePNG() { showToast('PNG export ready'); }
 
     // =========================================================
     // CLINICAL / GP EXPORT (PRINTABLE PDF & CSV)
@@ -1568,6 +1639,7 @@
       document.getElementById('log-modal-title').textContent = 'New Field Entry';
       document.getElementById('log-submit-btn').textContent = 'Publish to Journal';
       document.getElementById('form-location').value = '';
+      document.getElementById('form-datetime').value = toDateTimeLocalValue();
       const reviewEl = document.getElementById('form-review'); reviewEl.value = ''; reviewEl.placeholder = REVIEW_PLACEHOLDERS[Math.floor(Math.random() * REVIEW_PLACEHOLDERS.length)];
       document.getElementById('form-gps-status').classList.add('hidden');
       document.getElementById('nearby-venues-chips').classList.add('hidden');
@@ -1582,6 +1654,7 @@
       document.getElementById('log-modal-title').textContent = 'Edit Field Entry';
       document.getElementById('log-submit-btn').textContent = 'Save Changes';
       document.getElementById('form-location').value = e.locationName || '';
+      document.getElementById('form-datetime').value = toDateTimeLocalValue(e.createdAt);
       document.getElementById('form-review').value = e.review || '';
       renderBristolPicker(); renderFormStars(); renderFormFacilityStars(); renderFormTags(); renderFormFacility(); updateFormLikeUI(); updateFormCleanUI(); updateFormShareUI();
       document.getElementById('log-modal').classList.remove('hidden'); document.body.classList.add('overflow-hidden');
@@ -1615,16 +1688,18 @@
     }
     function saveEntry() {
       const locationName = document.getElementById('form-location').value.trim(), review = document.getElementById('form-review').value.trim();
+      const dtVal = document.getElementById('form-datetime').value;
+      const entryDateISO = dtVal ? new Date(dtVal).toISOString() : new Date().toISOString();
       if (!locationName) { document.getElementById('form-location').focus(); return; }
       if (editingEntryId) {
         const existing = entries.find((x) => x.id === editingEntryId);
         if (existing) {
-          Object.assign(existing, { bristolType: formBristol, rating: formRating, facilityRating: formFacilityRating, isLiked: formLiked, cleanWipe: formClean, facilityType: formFacility, shared: formShared, tags: [...formTags], locationName, coords: formCoords, review });
+          Object.assign(existing, { createdAt: entryDateISO, bristolType: formBristol, rating: formRating, facilityRating: formFacilityRating, isLiked: formLiked, cleanWipe: formClean, facilityType: formFacility, shared: formShared, tags: [...formTags], locationName, coords: formCoords, review });
           persistData(); if (existing.shared) patchLogInSupabase(existing);
           editingEntryId = null; closeLogModal(); renderAll(); showToast('Entry updated'); return;
         }
       }
-      const newEntry = { id: 'log_' + Date.now(), createdAt: new Date().toISOString(), bristolType: formBristol, rating: formRating, facilityRating: formFacilityRating, isLiked: formLiked, cleanWipe: formClean, facilityType: formFacility, shared: formShared, tags: [...formTags], locationName, coords: formCoords, review };
+      const newEntry = { id: 'log_' + Date.now(), createdAt: entryDateISO, bristolType: formBristol, rating: formRating, facilityRating: formFacilityRating, isLiked: formLiked, cleanWipe: formClean, facilityType: formFacility, shared: formShared, tags: [...formTags], locationName, coords: formCoords, review };
       entries.unshift(newEntry); persistData(); if (newEntry.shared) pushLogToSupabase(newEntry);
       closeLogModal(); switchTab(formShared ? 'friends' : 'journal'); showToast(formShared ? 'Published to Friends Feed' : 'Published to Journal');
     }
