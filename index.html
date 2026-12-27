@@ -691,6 +691,7 @@
     const LISTS_STORAGE_KEY = 'logd_curated_lists_v1';
     const CUSTOM_TAGS_KEY = 'logd_custom_tags_v1';
     const CUSTOM_FACILITIES_KEY = 'logd_custom_facilities_v1';
+    const ACTIVE_TAB_KEY = 'logd_active_tab_v1';
 
     const BRISTOL_META = {
       1: { name: 'Separate Hard Lumps', subtitle: 'Stoic, stubborn, difficult to pass', clinical: 'Severe constipation', accent: '#B85D28', tint: '#261912' },
@@ -819,6 +820,10 @@
 
     function switchTab(tab) {
       activeTab = tab;
+      try { localStorage.setItem(ACTIVE_TAB_KEY, tab); } catch (e) {}
+      if (window.location.hash !== `#${tab}`) {
+        history.replaceState(null, '', `#${tab}`);
+      }
       ['journal', 'friends', 'places', 'stats'].forEach((t) => {
         const view = document.getElementById(`view-${t}`);
         const nav = document.getElementById(`nav-${t}`);
@@ -1682,7 +1687,15 @@
     }
     function toggleFormTag(tag) { formTags = formTags.includes(tag) ? formTags.filter((t) => t !== tag) : [...formTags, tag]; renderFormTags(); }
 
-    window.addEventListener('DOMContentLoaded', () => { loadData(); renderAll(); fetchRemoteLogs(); });
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      const validTabs = ['journal', 'friends', 'places', 'stats'];
+      const hashTab = window.location.hash.replace('#', '');
+      const savedTab = localStorage.getItem(ACTIVE_TAB_KEY);
+      const startTab = validTabs.includes(hashTab) ? hashTab : (validTabs.includes(savedTab) ? savedTab : 'journal');
+      switchTab(startTab);
+      fetchRemoteLogs();
+    });
   </script>
 </body>
 </html>
