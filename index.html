@@ -160,6 +160,7 @@
         </div>
 
         <div id="friends-leaderboard" class="bg-surface border border-borderWarm rounded-lg p-3.5 space-y-2"></div>
+        <div id="friends-sync-status" class="font-mono text-[10px] text-taupe/80 px-1">Checking cloud sync...</div>
         <div id="friends-profile-banner" class="hidden bg-surface border border-terracotta/40 rounded-lg p-3"></div>
         <div id="friends-filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
         <div id="friends-feed" class="space-y-3"></div>
@@ -384,51 +385,17 @@
         </div>
 
         <div class="bg-obsidian/60 border border-borderWarm rounded-lg p-3.5 space-y-3">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between border-b border-borderWarm/70 pb-2">
             <div>
-              <div class="font-mono text-[10px] uppercase tracking-widest text-taupe mb-1.5">Critique Score <span id="form-rating-label" class="text-terracotta ml-1 font-semibold">4.0 / 5.0</span></div>
-              <div id="form-star-picker" class="flex items-center gap-1 select-none"></div>
+              <div class="font-mono text-[10px] uppercase tracking-widest text-taupe">Facility Breakdown</div>
+              <div class="font-mono text-[9.5px] text-taupe/70 mt-0.5">Rate each feature for the aggregate score</div>
             </div>
-            <button type="button" id="form-like-btn" onclick="toggleFormLike()" class="flex flex-col items-center justify-center w-14 h-14 rounded-lg border border-borderWarm bg-surface transition active:scale-95 text-taupe hover:text-cream" aria-label="Favorite">
-              <svg id="form-like-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" /></svg>
-              <span class="font-mono text-[9px] uppercase tracking-wider mt-1">Like</span>
-            </button>
-          </div>
-          <div class="pt-2.5 border-t border-borderWarm flex items-center justify-between">
-            <div>
-              <span class="font-mono text-[10.5px] uppercase tracking-wider text-cream font-medium">Clean Wipe</span>
-              <span class="block font-serif italic text-[11px] text-taupe">Zero-residue finale achievement</span>
+            <div class="text-right">
+              <div id="form-facility-rating-label" class="font-serif font-bold text-lg text-sage leading-none">4.0 ★</div>
+              <div class="font-mono text-[8.5px] uppercase tracking-wider text-taupe mt-0.5">Aggregate</div>
             </div>
-            <button type="button" id="form-clean-btn" onclick="toggleFormClean()" class="px-3 py-1.5 rounded border font-mono text-[10.5px] uppercase tracking-wider transition active:scale-95 bg-surface border-borderWarm text-taupe">Off</button>
           </div>
-        </div>
-
-        <div>
-          <label class="block font-mono text-[10px] uppercase tracking-widest text-taupe mb-2">Context Tags <span class="text-taupe/60">(Top used &amp; custom)</span></label>
-          <div id="form-tags-picker" class="flex flex-wrap gap-1.5 mb-2"></div>
-          <div class="flex gap-2">
-            <input id="form-custom-tag-input" type="text" maxlength="24" placeholder="Add custom tag (e.g. Spicy Curry)..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomTag();}" class="flex-1 bg-obsidian border border-borderWarm focus:border-terracotta rounded px-2.5 py-1.5 font-mono text-xs text-cream placeholder:text-taupe/50 focus:outline-none transition" />
-            <button type="button" onclick="addCustomTag()" class="shrink-0 bg-elevated hover:bg-[#2f2b27] border border-borderWarm text-cream font-mono text-[10.5px] uppercase tracking-wider px-3 py-1.5 rounded transition active:scale-95">+ Add</button>
-          </div>
-        </div>
-
-        <div>
-          <label class="block font-mono text-[10px] uppercase tracking-widest text-taupe mb-2">Facility Type <span class="text-taupe/60">(Select or add your own)</span></label>
-          <div id="form-facility-picker" class="flex flex-wrap gap-1.5 mb-2"></div>
-          <div class="flex gap-2">
-            <input id="form-custom-facility-input" type="text" maxlength="26" placeholder="Add facility type (e.g. Gym, Airport)..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomFacilityType();}" class="flex-1 bg-obsidian border border-borderWarm focus:border-terracotta rounded px-2.5 py-1.5 font-mono text-xs text-cream placeholder:text-taupe/50 focus:outline-none transition" />
-            <button type="button" onclick="addCustomFacilityType()" class="shrink-0 bg-elevated hover:bg-[#2f2b27] border border-borderWarm text-cream font-mono text-[10.5px] uppercase tracking-wider px-3 py-1.5 rounded transition active:scale-95">+ Add</button>
-          </div>
-        </div>
-
-        <div class="bg-obsidian/60 border border-borderWarm rounded-lg p-3.5">
-          <div class="flex items-center justify-between">
-            <div>
-              <div class="font-mono text-[10px] uppercase tracking-widest text-taupe mb-1.5">Facility Score <span id="form-facility-rating-label" class="text-sage ml-1 font-semibold">4.0 / 5.0</span></div>
-              <div id="form-facility-star-picker" class="flex items-center gap-1 select-none"></div>
-            </div>
-            <div class="text-right font-mono text-[9.5px] text-taupe leading-tight max-w-[115px]">Cleanliness, lighting &amp; lock integrity</div>
-          </div>
+          <div id="form-facility-breakdown" class="space-y-2"></div>
         </div>
 
         <div>
@@ -519,11 +486,16 @@
 
     async function fetchRemoteLogs() {
       if (!isSupabaseEnabled) return;
+      const syncEl = document.getElementById('friends-sync-status');
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/logs?select=*&order=created_at.desc&limit=50`, {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/logs?select=*&order=created_at.desc&limit=100`, {
+          cache: 'no-store',
           headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` },
         });
-        if (!res.ok) return;
+        if (!res.ok) {
+          if (syncEl) syncEl.textContent = `Cloud sync error (${res.status})`;
+          return;
+        }
         const rows = await res.json();
         if (Array.isArray(rows)) {
           remoteFriendEntries = rows.map((r) => ({
@@ -542,11 +514,13 @@
             likes: typeof r.likes === 'number' ? r.likes : 0,
             isMine: r.username === userHandle,
           }));
+          if (syncEl) syncEl.textContent = `Cloud synced • ${remoteFriendEntries.length} public ${remoteFriendEntries.length === 1 ? 'post' : 'posts'}`;
           if (activeTab === 'friends') renderFriends();
           if (activeTab === 'places') renderPlaces();
         }
         await fetchRemoteComments();
       } catch (err) {
+        if (syncEl) syncEl.textContent = 'Offline — showing saved posts';
         console.warn('Supabase fetch skipped:', err);
       }
     }
@@ -750,6 +724,16 @@
     let formBristol = 4;
     let formRating = 4.0;
     let formFacilityRating = 4.0;
+    const FACILITY_CATEGORIES = [
+      { key: 'toilet', label: 'Toilet' },
+      { key: 'sink', label: 'Sink' },
+      { key: 'room', label: 'Room' },
+      { key: 'soap', label: 'Soap' },
+      { key: 'toiletPaper', label: 'Toilet Paper' },
+      { key: 'vibe', label: 'Vibe' },
+      { key: 'cleanliness', label: 'Cleanliness' },
+    ];
+    let formFacilityBreakdown = { toilet: 4, sink: 4, room: 4, soap: 4, toiletPaper: 4, vibe: 4, cleanliness: 4 };
     let formLiked = false;
     let formClean = false;
     let formFacility = 'Home';
@@ -1520,9 +1504,9 @@
     }
 
     function openLogModal() {
-      editingEntryId = null; formBristol = 4; formRating = 4.0; formFacilityRating = 4.0; formLiked = false; formClean = false; formFacility = 'Home'; formShared = false; formTags = []; formCoords = null;
-      document.getElementById('log-modal-title').textContent = 'New Field Entry';
-      document.getElementById('log-submit-btn').textContent = 'Publish to Journal';
+      editingEntryId = null; formBristol = 4; formRating = 4.0; formFacilityRating = 4.0;
+      formFacilityBreakdown = { toilet: 4, sink: 4, room: 4, soap: 4, toiletPaper: 4, vibe: 4, cleanliness: 4 };
+      formLiked = false; formClean = false; formFacility = 'Home'; formShared = false; formTags = []; formCoords = null;
       document.getElementById('form-location').value = '';
       document.getElementById('form-datetime').value = toDateTimeLocalValue();
       const reviewEl = document.getElementById('form-review'); reviewEl.value = ''; reviewEl.placeholder = REVIEW_PLACEHOLDERS[Math.floor(Math.random() * REVIEW_PLACEHOLDERS.length)];
@@ -1535,13 +1519,13 @@
     function openEditModal(id) {
       const e = entries.find((x) => x.id === id);
       if (!e) return;
-      editingEntryId = e.id; formBristol = e.bristolType || 4; formRating = Number(e.rating) || 4.0; formFacilityRating = e.facilityRating != null ? Number(e.facilityRating) : 4.0; formLiked = Boolean(e.isLiked); formClean = Boolean(e.cleanWipe); formFacility = e.facilityType || 'Home'; formShared = Boolean(e.shared); formTags = Array.isArray(e.tags) ? [...e.tags] : []; formCoords = e.coords || null;
-      document.getElementById('log-modal-title').textContent = 'Edit Field Entry';
-      document.getElementById('log-submit-btn').textContent = 'Save Changes';
-      document.getElementById('form-location').value = e.locationName || '';
-      document.getElementById('form-datetime').value = toDateTimeLocalValue(e.createdAt);
-      document.getElementById('form-review').value = e.review || '';
-      renderBristolPicker(); renderFormStars(); renderFormFacilityStars(); renderFormTags(); renderFormFacility(); updateFormLikeUI(); updateFormCleanUI(); updateFormShareUI();
+      editingEntryId = e.id; formBristol = e.bristolType || 4; formRating = Number(e.rating) || 4.0;
+      const baseFac = e.facilityRating != null ? Number(e.facilityRating) : 4.0;
+      formFacilityRating = baseFac;
+      formFacilityBreakdown = e.facilityBreakdown
+        ? { ...e.facilityBreakdown }
+        : { toilet: baseFac, sink: baseFac, room: baseFac, soap: baseFac, toiletPaper: baseFac, vibe: baseFac, cleanliness: baseFac };
+      formLiked = Boolean(e.isLiked); formClean = Boolean(e.cleanWipe); formFacility = e.facilityType || 'Home'; formShared = Boolean(e.shared); formTags = Array.isArray(e.tags) ? [...e.tags] : []; formCoords = e.coords || null;
       document.getElementById('log-modal').classList.remove('hidden'); document.body.classList.add('overflow-hidden');
     }
 
@@ -1622,12 +1606,12 @@
       if (editingEntryId) {
         const existing = entries.find((x) => x.id === editingEntryId);
         if (existing) {
-          Object.assign(existing, { createdAt: entryDateISO, bristolType: formBristol, rating: formRating, facilityRating: formFacilityRating, isLiked: formLiked, cleanWipe: formClean, facilityType: formFacility, shared: formShared, tags: [...formTags], locationName, coords: formCoords, review });
+          Object.assign(existing, { createdAt: entryDateISO, bristolType: formBristol, rating: formRating, facilityRating: formFacilityRating, facilityBreakdown: { ...formFacilityBreakdown }, isLiked: formLiked, cleanWipe: formClean, facilityType: formFacility, shared: formShared, tags: [...formTags], locationName, coords: formCoords, review });
           persistData(); if (existing.shared) patchLogInSupabase(existing);
           editingEntryId = null; closeLogModal(); renderAll(); showToast('Entry updated'); return;
         }
       }
-      const newEntry = { id: 'log_' + Date.now(), createdAt: entryDateISO, bristolType: formBristol, rating: formRating, facilityRating: formFacilityRating, isLiked: formLiked, cleanWipe: formClean, facilityType: formFacility, shared: formShared, tags: [...formTags], locationName, coords: formCoords, review };
+      const newEntry = { id: 'log_' + Date.now(), createdAt: entryDateISO, bristolType: formBristol, rating: formRating, facilityRating: formFacilityRating, facilityBreakdown: { ...formFacilityBreakdown }, isLiked: formLiked, cleanWipe: formClean, facilityType: formFacility, shared: formShared, tags: [...formTags], locationName, coords: formCoords, review };
       entries.unshift(newEntry); persistData(); if (newEntry.shared) pushLogToSupabase(newEntry);
       closeLogModal(); switchTab(formShared ? 'friends' : 'journal'); showToast(formShared ? 'Published to Friends Feed' : 'Published to Journal');
     }
@@ -1650,15 +1634,36 @@
       document.getElementById('form-star-picker').innerHTML = out;
     }
     function setFormRating(val) { formRating = val; renderFormStars(); }
+    function recalcFacilityAggregate() {
+      const vals = FACILITY_CATEGORIES.map((c) => Number(formFacilityBreakdown[c.key]) || 0);
+      const sum = vals.reduce((a, b) => a + b, 0);
+      formFacilityRating = Math.round((sum / vals.length) * 10) / 10;
+    }
+    function setFacilityCategoryRating(key, val) {
+      formFacilityBreakdown[key] = val;
+      recalcFacilityAggregate();
+      renderFormFacilityStars();
+    }
     function renderFormFacilityStars() {
-      document.getElementById('form-facility-rating-label').textContent = `${formFacilityRating.toFixed(1)} / 5.0`;
-      let out = '';
-      for (let i = 1; i <= 5; i++) {
-        const leftVal = i - 0.5;
-        let svg = formFacilityRating >= i ? `<svg class="w-7 h-7 text-sage pointer-events-none" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>` : formFacilityRating >= leftVal ? `<svg class="w-7 h-7 pointer-events-none" viewBox="0 0 24 24"><defs><linearGradient id="fac-half-${i}"><stop offset="50%" stop-color="#7A9E7E"/><stop offset="50%" stop-color="#2E2A26"/></linearGradient></defs><path fill="url(#fac-half-${i})" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>` : `<svg class="w-7 h-7 text-[#2E2A26] pointer-events-none" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
-        out += `<div class="relative w-7 h-7">${svg}<button type="button" onclick="setFormFacilityRating(${leftVal})" class="absolute inset-y-0 left-0 w-1/2 z-10" aria-label="Rate venue ${leftVal} stars"></button><button type="button" onclick="setFormFacilityRating(${i})" class="absolute inset-y-0 right-0 w-1/2 z-10" aria-label="Rate venue ${i} stars"></button></div>`;
-      }
-      document.getElementById('form-facility-star-picker').innerHTML = out;
+      recalcFacilityAggregate();
+      const labelEl = document.getElementById('form-facility-rating-label');
+      if (labelEl) labelEl.textContent = `${formFacilityRating.toFixed(1)} ★`;
+      const container = document.getElementById('form-facility-breakdown');
+      if (!container) return;
+      container.innerHTML = FACILITY_CATEGORIES.map((cat) => {
+        const val = Number(formFacilityBreakdown[cat.key]) || 0;
+        let stars = '';
+        for (let i = 1; i <= 5; i++) {
+          const leftVal = i - 0.5;
+          const svg = val >= i
+            ? `<svg class="w-5 h-5 text-sage pointer-events-none" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`
+            : val >= leftVal
+              ? `<svg class="w-5 h-5 pointer-events-none" viewBox="0 0 24 24"><defs><linearGradient id="fac-${cat.key}-${i}"><stop offset="50%" stop-color="#7A9E7E"/><stop offset="50%" stop-color="#2E2A26"/></linearGradient></defs><path fill="url(#fac-${cat.key}-${i})" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`
+              : `<svg class="w-5 h-5 text-[#2E2A26] pointer-events-none" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+          stars += `<div class="relative w-5 h-5">${svg}<button type="button" onclick="setFacilityCategoryRating('${cat.key}', ${leftVal})" class="absolute inset-y-0 left-0 w-1/2 z-10" aria-label="Rate ${cat.label} ${leftVal} stars"></button><button type="button" onclick="setFacilityCategoryRating('${cat.key}', ${i})" class="absolute inset-y-0 right-0 w-1/2 z-10" aria-label="Rate ${cat.label} ${i} stars"></button></div>`;
+        }
+        return `<div class="flex items-center justify-between gap-2 py-0.5"><span class="font-mono text-[10.5px] text-cream/90 w-24 shrink-0">${cat.label}</span><div class="flex items-center gap-0.5 select-none">${stars}</div><span class="font-mono text-[10px] text-sage w-7 text-right shrink-0">${val.toFixed(1)}</span></div>`;
+      }).join('');
     }
     function setFormFacilityRating(val) { formFacilityRating = val; renderFormFacilityStars(); }
 
