@@ -408,6 +408,14 @@
           <button type="button" id="form-clean-btn" onclick="toggleFormClean()" class="px-3 py-1.5 rounded border font-mono text-[10.5px] uppercase tracking-wider transition active:scale-95 bg-surface border-borderWarm text-taupe">Off</button>
         </div>
 
+        <div class="bg-obsidian/60 border border-borderWarm rounded-lg p-3 space-y-2">
+          <span class="font-mono text-[10px] uppercase tracking-widest text-taupe block">Setting (Home or Away)</span>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="form-setting-home" onclick="setFormSetting('home')" class="py-2 rounded border font-mono text-[11px] uppercase tracking-wider transition active:scale-95 bg-terracotta/15 border-terracotta/70 text-terracotta font-semibold">🏠 Home</button>
+            <button type="button" id="form-setting-away" onclick="setFormSetting('away')" class="py-2 rounded border font-mono text-[11px] uppercase tracking-wider transition active:scale-95 bg-surface border-borderWarm text-taupe hover:text-cream">📍 Away</button>
+          </div>
+        </div>
+
         <div>
           <label class="block font-mono text-[10px] uppercase tracking-widest text-taupe mb-1.5">Facility Type</label>
           <div id="form-facility-picker" class="flex flex-wrap gap-1.5 mb-2"></div>
@@ -778,6 +786,7 @@
     let formFacilityBreakdown = { toilet: 4, sink: 4, room: 4, soap: 4, toiletPaper: 4, vibe: 4, cleanliness: 4 };
     let formLiked = false;
     let formClean = false;
+    let formSetting = 'home';
     let formFacility = 'Home';
     let formShared = false;
     let formTags = [];
@@ -1141,6 +1150,7 @@
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <h3 class="font-serif font-bold text-base text-cream truncate">${escapeHTML(e.locationName)}</h3>
+                  ${e.isHome === true ? `<span class="font-mono text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-elevated border border-borderWarm text-taupe">Home</span>` : e.isHome === false ? `<span class="font-mono text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-terracotta/15 border border-terracotta/40 text-terracotta">Away</span>` : ''}
                   ${e.facilityType ? `<span class="font-mono text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-elevated border border-borderWarm text-taupe">${escapeHTML(e.facilityType)}</span>` : ''}
                   ${e.shared ? `<span class="font-mono text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-sageDark border border-sage/40 text-sage">Public</span>` : ''}
                 </div>
@@ -1548,7 +1558,7 @@
     function openLogModal() {
       editingEntryId = null; formBristol = 4; formRating = 4.0; formFacilityRating = 4.0;
       formFacilityBreakdown = { toilet: 4, sink: 4, room: 4, soap: 4, toiletPaper: 4, vibe: 4, cleanliness: 4 };
-      formLiked = false; formClean = false; formFacility = 'Home'; formShared = false; formTags = []; formCoords = null;
+      formLiked = false; formClean = false; formSetting = 'home'; formFacility = 'Home'; formShared = false; formTags = []; formCoords = null;
       document.getElementById('log-modal-title').textContent = 'New Field Entry';
       document.getElementById('log-submit-btn').textContent = 'Publish to Journal';
       document.getElementById('form-location').value = '';
@@ -1556,7 +1566,30 @@
       const reviewEl = document.getElementById('form-review'); reviewEl.value = ''; reviewEl.placeholder = REVIEW_PLACEHOLDERS[Math.floor(Math.random() * REVIEW_PLACEHOLDERS.length)];
       document.getElementById('form-gps-status').classList.add('hidden');
       document.getElementById('nearby-venues-chips').classList.add('hidden');
-      renderBristolPicker(); renderFormStars(); renderFormFacilityStars(); renderFormTags(); renderFormFacility(); updateFormLikeUI(); updateFormCleanUI(); updateFormShareUI();
+      renderBristolPicker(); renderFormStars(); renderFormFacilityStars(); renderFormTags(); renderFormFacility(); updateFormLikeUI(); updateFormCleanUI(); updateFormSettingUI(); updateFormShareUI();
+      document.getElementById('log-modal').classList.remove('hidden'); document.body.classList.add('overflow-hidden');
+    }
+
+    function openEditModal(id) {
+      const e = entries.find((x) => x.id === id);
+      if (!e) return;
+      editingEntryId = e.id; formBristol = e.bristolType || 4; formRating = Number(e.rating) || 4.0;
+      const baseFac = e.facilityRating != null ? Number(e.facilityRating) : 4.0;
+      formFacilityRating = baseFac;
+      formFacilityBreakdown = e.facilityBreakdown
+        ? { ...e.facilityBreakdown }
+        : { toilet: baseFac, sink: baseFac, room: baseFac, soap: baseFac, toiletPaper: baseFac, vibe: baseFac, cleanliness: baseFac };
+      formLiked = Boolean(e.isLiked); formClean = Boolean(e.cleanWipe); formFacility = e.facilityType || 'Home';
+      formSetting = e.isHome === false ? 'away' : (e.isHome === true ? 'home' : ((formFacility || '').toLowerCase() === 'home' ? 'home' : 'away'));
+      formShared = Boolean(e.shared); formTags = Array.isArray(e.tags) ? [...e.tags] : []; formCoords = e.coords || null;
+      document.getElementById('log-modal-title').textContent = 'Edit Field Entry';
+      document.getElementById('log-submit-btn').textContent = 'Save Changes';
+      document.getElementById('form-location').value = e.locationName || '';
+      document.getElementById('form-datetime').value = toDateTimeLocalValue(e.createdAt);
+      document.getElementById('form-review').value = e.review || '';
+      document.getElementById('form-gps-status').classList.add('hidden');
+      document.getElementById('nearby-venues-chips').classList.add('hidden');
+      renderBristolPicker(); renderFormStars(); renderFormFacilityStars(); renderFormTags(); renderFormFacility(); updateFormLikeUI(); updateFormCleanUI(); updateFormSettingUI(); updateFormShareUI();
       document.getElementById('log-modal').classList.remove('hidden'); document.body.classList.add('overflow-hidden');
     }
 
@@ -1617,6 +1650,29 @@
         : 'px-3 py-1.5 rounded border font-mono text-[10.5px] uppercase tracking-wider transition active:scale-95 bg-surface border-borderWarm text-taupe';
     }
 
+    function setFormSetting(setting) {
+      formSetting = setting;
+      if (setting === 'home') {
+        formFacility = 'Home';
+        formShared = false;
+      } else {
+        if ((formFacility || '').toLowerCase() === 'home') formFacility = 'Public Restroom';
+        formShared = true;
+      }
+      updateFormSettingUI();
+      renderFormFacility();
+      updateFormShareUI();
+    }
+
+    function updateFormSettingUI() {
+      const homeBtn = document.getElementById('form-setting-home');
+      const awayBtn = document.getElementById('form-setting-away');
+      if (!homeBtn || !awayBtn) return;
+      const isHome = formSetting === 'home';
+      homeBtn.className = `py-2 rounded border font-mono text-[11px] uppercase tracking-wider transition active:scale-95 ${isHome ? 'bg-terracotta/15 border-terracotta/70 text-terracotta font-semibold' : 'bg-surface border-borderWarm text-taupe hover:text-cream'}`;
+      awayBtn.className = `py-2 rounded border font-mono text-[11px] uppercase tracking-wider transition active:scale-95 ${!isHome ? 'bg-terracotta/15 border-terracotta/70 text-terracotta font-semibold' : 'bg-surface border-borderWarm text-taupe hover:text-cream'}`;
+    }
+
     function renderFormFacility() {
       const el = document.getElementById('form-facility-picker');
       if (!el) return;
@@ -1639,7 +1695,9 @@
     function selectFormFacility(fac) {
       formFacility = fac;
       const isHome = fac.toLowerCase() === 'home';
+      formSetting = isHome ? 'home' : 'away';
       formShared = !isHome;
+      updateFormSettingUI();
       renderFormFacility();
       updateFormShareUI();
     }
@@ -1673,12 +1731,12 @@
       if (editingEntryId) {
         const existing = entries.find((x) => x.id === editingEntryId);
         if (existing) {
-          Object.assign(existing, { createdAt: entryDateISO, bristolType: formBristol, rating: formRating, facilityRating: formFacilityRating, facilityBreakdown: { ...formFacilityBreakdown }, isLiked: formLiked, cleanWipe: formClean, facilityType: formFacility, shared: formShared, tags: [...formTags], locationName, coords: formCoords, review });
+          Object.assign(existing, { createdAt: entryDateISO, bristolType: formBristol, rating: formRating, facilityRating: formFacilityRating, facilityBreakdown: { ...formFacilityBreakdown }, isLiked: formLiked, cleanWipe: formClean, isHome: formSetting === 'home', facilityType: formFacility, shared: formShared, tags: [...formTags], locationName, coords: formCoords, review });
           persistData(); if (existing.shared) patchLogInSupabase(existing);
           editingEntryId = null; closeLogModal(); renderAll(); showToast('Entry updated'); return;
         }
       }
-      const newEntry = { id: 'log_' + Date.now(), createdAt: entryDateISO, bristolType: formBristol, rating: formRating, facilityRating: formFacilityRating, facilityBreakdown: { ...formFacilityBreakdown }, isLiked: formLiked, cleanWipe: formClean, facilityType: formFacility, shared: formShared, tags: [...formTags], locationName, coords: formCoords, review };
+      const newEntry = { id: 'log_' + Date.now(), createdAt: entryDateISO, bristolType: formBristol, rating: formRating, facilityRating: formFacilityRating, facilityBreakdown: { ...formFacilityBreakdown }, isLiked: formLiked, cleanWipe: formClean, isHome: formSetting === 'home', facilityType: formFacility, shared: formShared, tags: [...formTags], locationName, coords: formCoords, review };
       entries.unshift(newEntry); persistData(); if (newEntry.shared) pushLogToSupabase(newEntry);
       closeLogModal(); switchTab(formShared ? 'friends' : 'journal'); showToast(formShared ? 'Published to Friends Feed' : 'Published to Journal');
     }
