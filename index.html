@@ -387,7 +387,7 @@
         <div class="flex items-center justify-between gap-3 bg-obsidian/60 border border-borderWarm rounded-lg p-3.5">
           <div>
             <div class="flex items-center gap-2 mb-1.5">
-              <span class="font-mono text-[10px] uppercase tracking-widest text-taupe">Critique Rating</span>
+              <span class="font-mono text-[10px] uppercase tracking-widest text-terracotta font-semibold">Log Score (Your Visit)</span>
               <span id="form-rating-label" class="font-mono text-[10.5px] text-terracotta font-semibold">4.0 / 5.0</span>
             </div>
             <div id="form-star-picker" class="flex items-center gap-1 select-none"></div>
@@ -420,12 +420,12 @@
         <div class="bg-obsidian/60 border border-borderWarm rounded-lg p-3.5 space-y-3">
           <div class="flex items-center justify-between border-b border-borderWarm/70 pb-2">
             <div>
-              <div class="font-mono text-[10px] uppercase tracking-widest text-taupe">Facility Breakdown</div>
-              <div class="font-mono text-[9.5px] text-taupe/70 mt-0.5">Rate each feature for the aggregate score</div>
+              <div class="font-mono text-[10px] uppercase tracking-widest text-sage font-semibold">Facility Score (Venue Breakdown)</div>
+              <div class="font-mono text-[9.5px] text-taupe/70 mt-0.5">Independent aggregate of the bathroom features below</div>
             </div>
             <div class="text-right">
               <div id="form-facility-rating-label" class="font-serif font-bold text-lg text-sage leading-none">4.0 ★</div>
-              <div class="font-mono text-[8.5px] uppercase tracking-wider text-taupe mt-0.5">Aggregate</div>
+              <div class="font-mono text-[8.5px] uppercase tracking-wider text-taupe mt-0.5">Facility Avg</div>
             </div>
           </div>
           <div id="form-facility-breakdown" class="space-y-2"></div>
@@ -438,13 +438,6 @@
             <input id="form-custom-tag-input" type="text" maxlength="28" placeholder="+ Add custom tag..." class="flex-1 bg-obsidian border border-borderWarm focus:border-terracotta rounded px-2.5 py-1.5 font-mono text-[11px] text-cream placeholder:text-taupe/50 focus:outline-none" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomTag();}" />
             <button type="button" onclick="addCustomTag()" class="bg-elevated hover:bg-[#2f2b27] border border-borderWarm text-cream font-mono text-[10px] uppercase tracking-wider px-3 py-1.5 rounded transition active:scale-95">Add</button>
           </div>
-        </div>
-            <div class="text-right">
-              <div id="form-facility-rating-label" class="font-serif font-bold text-lg text-sage leading-none">4.0 ★</div>
-              <div class="font-mono text-[8.5px] uppercase tracking-wider text-taupe mt-0.5">Aggregate</div>
-            </div>
-          </div>
-          <div id="form-facility-breakdown" class="space-y-2"></div>
         </div>
 
         <div>
@@ -1556,9 +1549,32 @@
       editingEntryId = null; formBristol = 4; formRating = 4.0; formFacilityRating = 4.0;
       formFacilityBreakdown = { toilet: 4, sink: 4, room: 4, soap: 4, toiletPaper: 4, vibe: 4, cleanliness: 4 };
       formLiked = false; formClean = false; formFacility = 'Home'; formShared = false; formTags = []; formCoords = null;
+      document.getElementById('log-modal-title').textContent = 'New Field Entry';
+      document.getElementById('log-submit-btn').textContent = 'Publish to Journal';
       document.getElementById('form-location').value = '';
       document.getElementById('form-datetime').value = toDateTimeLocalValue();
       const reviewEl = document.getElementById('form-review'); reviewEl.value = ''; reviewEl.placeholder = REVIEW_PLACEHOLDERS[Math.floor(Math.random() * REVIEW_PLACEHOLDERS.length)];
+      document.getElementById('form-gps-status').classList.add('hidden');
+      document.getElementById('nearby-venues-chips').classList.add('hidden');
+      renderBristolPicker(); renderFormStars(); renderFormFacilityStars(); renderFormTags(); renderFormFacility(); updateFormLikeUI(); updateFormCleanUI(); updateFormShareUI();
+      document.getElementById('log-modal').classList.remove('hidden'); document.body.classList.add('overflow-hidden');
+    }
+
+    function openEditModal(id) {
+      const e = entries.find((x) => x.id === id);
+      if (!e) return;
+      editingEntryId = e.id; formBristol = e.bristolType || 4; formRating = Number(e.rating) || 4.0;
+      const baseFac = e.facilityRating != null ? Number(e.facilityRating) : 4.0;
+      formFacilityRating = baseFac;
+      formFacilityBreakdown = e.facilityBreakdown
+        ? { ...e.facilityBreakdown }
+        : { toilet: baseFac, sink: baseFac, room: baseFac, soap: baseFac, toiletPaper: baseFac, vibe: baseFac, cleanliness: baseFac };
+      formLiked = Boolean(e.isLiked); formClean = Boolean(e.cleanWipe); formFacility = e.facilityType || 'Home'; formShared = Boolean(e.shared); formTags = Array.isArray(e.tags) ? [...e.tags] : []; formCoords = e.coords || null;
+      document.getElementById('log-modal-title').textContent = 'Edit Field Entry';
+      document.getElementById('log-submit-btn').textContent = 'Save Changes';
+      document.getElementById('form-location').value = e.locationName || '';
+      document.getElementById('form-datetime').value = toDateTimeLocalValue(e.createdAt);
+      document.getElementById('form-review').value = e.review || '';
       document.getElementById('form-gps-status').classList.add('hidden');
       document.getElementById('nearby-venues-chips').classList.add('hidden');
       renderBristolPicker(); renderFormStars(); renderFormFacilityStars(); renderFormTags(); renderFormFacility(); updateFormLikeUI(); updateFormCleanUI(); updateFormShareUI();
